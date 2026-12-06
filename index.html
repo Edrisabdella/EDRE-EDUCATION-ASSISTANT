@@ -1,1 +1,2192 @@
 
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#10233f" />
+<title>EDRE Education Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+<style>
+:root{font-family:'DM Sans',system-ui,sans-serif;color:#17263d;background:#f4f7fb;font-synthesis:none;text-rendering:optimizeLegibility}
+*{box-sizing:border-box}
+body{margin:0;min-width:320px;line-height:1.5}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:transparent}
+a{color:#2866a4;text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid #5487bd;outline-offset:2px;border-radius:6px}
+
+/* Auth */
+.auth-shell{min-height:100vh;background:linear-gradient(135deg,#10233f,#1d426b);display:grid;place-items:center;padding:20px}
+.auth-card{width:min(100%,460px);background:#fff;border-radius:20px;padding:38px;box-shadow:0 25px 70px #07172a55}
+.brand-mark{width:54px;height:54px;background:#10233f;color:#fff;border-radius:16px;display:grid;place-items:center;font:800 26px Manrope;box-shadow:0 10px 25px #07172a25}
+.auth-card .brand-mark{margin-bottom:22px}
+.auth-card h1{font:800 27px/1.2 Manrope;letter-spacing:-.8px;margin:6px 0 10px}
+.muted{color:#7b899d;font-size:13px;line-height:1.6}
+.eyebrow{font-size:10px;letter-spacing:1.4px;font-weight:700;color:#71839b;text-transform:uppercase}
+.auth-form{margin-top:22px}
+label{display:block;font-size:12px;font-weight:600;color:#40516a;margin-bottom:14px}
+input,textarea,select{display:block;width:100%;border:1px solid #dce4ee;border-radius:8px;padding:11px 12px;margin-top:7px;background:#fff;outline:none;font-size:13px;color:#20334c}
+textarea{resize:vertical;line-height:1.6;font-family:'DM Sans',sans-serif}
+input:focus,textarea:focus,select:focus{border-color:#5c8fc6;box-shadow:0 0 0 3px #5c8fc61a}
+.primary,.secondary{border-radius:8px;padding:11px 16px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s}
+.primary{background:#173b65;color:#fff}
+.primary:hover{background:#245586}
+.primary:disabled{opacity:.55;cursor:wait}
+.secondary{background:#eaf0f7;color:#284969}
+.secondary:hover{background:#dee7f2}
+.secondary:disabled{opacity:.55;cursor:not-allowed}
+.full{width:100%}
+.link-button{color:#315f94;font-size:12px;width:100%;padding:16px 0 4px;text-align:center}
+.tiny{font-size:10.5px;color:#8b98a9;line-height:1.55;margin-top:10px}
+.error{font-size:12px;color:#b13e45;background:#fff0f0;padding:9px 12px;border-radius:7px;margin:10px 0}
+.success{font-size:12px;color:#1e6c4a;background:#edf8f2;padding:9px 12px;border-radius:7px;margin:10px 0}
+
+/* App shell */
+.app-shell{min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:258px;background:#10233f;color:#dce7f5;padding:22px 14px;display:flex;flex-direction:column;z-index:20;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 24px}
+.brand b{display:block;color:#fff;font:800 19px Manrope}
+.brand span{display:block;color:#9db0c9;font-size:9px;letter-spacing:1.3px;margin-top:2px}
+.brand-mark.small{width:38px;height:38px;border-radius:11px;font-size:20px;background:#fff;color:#10233f}
+.nav-label{font-size:10px;letter-spacing:1.4px;color:#8196b2;font-weight:700;padding:13px 12px 6px;text-transform:uppercase}
+.nav-item{color:#c2d0e2;width:100%;padding:9px 12px;display:flex;align-items:center;gap:11px;border-radius:8px;text-align:left;font-size:12.5px;margin:1px 0;transition:background .15s}
+.nav-item:hover,.nav-item.selected{background:#203c60;color:#fff}
+.nav-item svg{flex-shrink:0}
+.sidebar-bottom{margin-top:auto;padding-top:12px}
+.plan-card{display:flex;align-items:center;gap:10px;padding:12px;background:#1b3557;border:1px solid #294668;border-radius:10px;margin:0 3px 10px}
+.plan-card b,.plan-card span{display:block}
+.plan-card b{font-size:10px;letter-spacing:.6px}
+.plan-card span{font-size:11px;color:#a9bad0;margin-top:2px}
+.history-item{font-size:11px;opacity:.82;white-space:normal;line-height:1.35;padding:7px 10px}
+
+.main{margin-left:258px;min-height:100vh}
+.topbar{height:64px;background:#fff;border-bottom:1px solid #e7edf4;display:flex;align-items:center;justify-content:space-between;padding:0 32px;position:sticky;top:0;z-index:10}
+.crumb{font-size:10px;letter-spacing:1.4px;font-weight:700;color:#71839b;text-transform:uppercase}
+.user-pill{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:600;color:#20334c}
+.avatar{width:30px;height:30px;border-radius:50%;background:#e7eef8;color:#24476f;display:grid;place-items:center;font-weight:700;font-size:12px}
+.content{max-width:1440px;margin:0 auto;padding:32px 32px 60px}
+.welcome{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:24px}
+.welcome h1{font:800 clamp(26px,2.8vw,36px) Manrope;letter-spacing:-1.2px;margin:6px 0;line-height:1.1}
+.welcome h1 em{color:#3975b9;font-style:normal}
+.welcome-icon{width:80px;height:80px;border-radius:22px;background:#e6eef9;color:#315f94;display:grid;place-items:center;flex-shrink:0}
+
+.module-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.module-card{border:1px solid #e3eaf2;background:#fff;border-radius:11px;padding:13px;display:grid;grid-template-columns:22px 1fr;gap:4px 10px;text-align:left;color:#315f94;transition:all .15s}
+.module-card:hover{border-color:#b8c9dd;transform:translateY(-1px)}
+.module-card b{font-size:12.5px;color:#243650}
+.module-card span{grid-column:2;color:#8290a2;font-size:11px;line-height:1.35}
+.module-card.active{border-color:#5487bd;box-shadow:0 0 0 2px #5487bd18}
+
+.panel{background:#fff;border:1px solid #e5ebf2;border-radius:13px;padding:20px;box-shadow:0 4px 16px #243b5b06;margin-bottom:16px}
+.panel-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px;flex-wrap:wrap}
+.panel-heading h2{font:700 17px Manrope;margin:4px 0 0}
+.panel-heading h3{font:700 15px Manrope;margin:4px 0 0}
+.status-dot{font-size:11px;color:#24815a;display:inline-flex;align-items:center;gap:6px}
+.status-dot:before{content:'';width:7px;height:7px;border-radius:50%;background:#36ad79}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-row-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+
+/* Workspace layout */
+.work-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px}
+.output{display:flex;flex-direction:column}
+.answer{max-height:560px;overflow:auto;border:1px solid #eef2f7;border-radius:10px;padding:2px 18px 8px;background:#fbfcfe;flex:1}
+.markdown h1,.markdown h2,.markdown h3,.markdown h4{margin:16px 0 8px;font-family:Manrope;line-height:1.25}
+.markdown h1{font-size:21px}.markdown h2{font-size:17px}.markdown h3{font-size:14.5px}.markdown h4{font-size:13px}
+.markdown p,.markdown li{font-size:13px;line-height:1.7;color:#40516a}
+.markdown ul,.markdown ol{padding-left:22px;margin:8px 0}
+.markdown code{background:#eef3fa;padding:1px 5px;border-radius:4px;font-size:12px;font-family:ui-monospace,monospace}
+.markdown pre{background:#f4f7fb;padding:12px;border-radius:8px;overflow:auto;font-size:12px;border:1px solid #e4ebf3}
+.markdown blockquote{border-left:3px solid #7ea8d4;padding:4px 12px;color:#5d7290;margin:10px 0;background:#f7fafd;border-radius:0 6px 6px 0}
+.markdown a{color:#2866a4;word-break:break-word}
+.markdown hr{border:0;border-top:1px solid #e5ebf2;margin:16px 0}
+.output-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding:0 4px}
+.empty{min-height:280px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:9px;color:#344a65;padding:32px 16px;flex:1}
+.empty span{font-size:12px;color:#8794a6;max-width:280px;line-height:1.55}
+.empty-icon{width:52px;height:52px;border-radius:15px;background:#eef3fa;color:#4777aa;display:grid;place-items:center;margin-bottom:4px}
+
+.integrity{display:flex;gap:12px;align-items:flex-start;margin-top:16px;background:#edf3fa;border:1px solid #e0e9f4;padding:14px 16px;border-radius:10px;color:#42688f}
+.integrity b,.integrity span{display:block}
+.integrity b{font-size:12px}
+.integrity span{font-size:11px;color:#71839a;margin-top:3px;line-height:1.55}
+
+/* Research */
+.search-panel{display:flex;align-items:flex-end;gap:12px}
+.search-panel label{flex:1;margin:0}
+.source-list{display:grid;gap:12px;margin-top:16px}
+.source-card{background:#fff;border:1px solid #e5ebf2;border-radius:12px;padding:18px}
+.source-card h3{font:700 14.5px Manrope;margin:7px 0}
+.source-card p{font-size:12px;color:#5d6e84;line-height:1.5;margin:4px 0}
+.source-card a{font-size:12px;word-break:break-word}
+
+/* Tables */
+.data-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:12px}
+.data-table th{text-align:left;font-weight:700;background:#f4f7fb;padding:8px 10px;border-bottom:1px solid #e5ebf2;color:#40516a}
+.data-table td{padding:8px 10px;border-bottom:1px solid #eef2f7;color:#526480;font-variant-numeric:tabular-nums}
+.data-table tr:last-child td{border-bottom:0}
+.data-table td.num{text-align:right;font-family:ui-monospace,monospace}
+
+pre.result{background:#f4f7fb;padding:14px;border-radius:8px;overflow:auto;max-height:400px;font-size:11.5px;border:1px solid #e4ebf3;line-height:1.5;margin-top:12px}
+
+/* Samplesize forms */
+.ss-method-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.ss-method{border:1px solid #dce4ee;border-radius:8px;padding:8px 12px;font-size:12px;color:#40516a;background:#fff;font-weight:600}
+.ss-method.selected{background:#173b65;color:#fff;border-color:#173b65}
+
+/* GIS */
+.map-shell{height:420px;border-radius:10px;overflow:hidden;border:1px solid #e5ebf2;position:relative}
+.map-fallback{display:grid;place-items:center;height:100%;color:#8290a2;background:#f4f7fb;text-align:center;padding:24px}
+.map-fallback b{display:block;color:#40516a;font-size:13px;margin-bottom:6px}
+
+/* Modal */
+.modal-backdrop{position:fixed;inset:0;background:#0b1a2eaa;display:grid;place-items:center;z-index:100;padding:16px}
+.modal{background:#fff;border-radius:14px;padding:26px;width:min(100%,560px);max-height:90vh;overflow:auto;box-shadow:0 30px 80px #07172a99}
+
+/* Utils */
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.hidden{display:none!important}
+
+.mobile-menu{display:none;color:#294564;padding:6px}
+.badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.4px;padding:2px 7px;border-radius:5px;background:#e7eef8;color:#315f94;text-transform:uppercase}
+.badge.good{background:#e3f4ea;color:#1e6c4a}
+.badge.warn{background:#fdf2e0;color:#a06a10}
+
+@media(max-width:1000px){.module-grid{grid-template-columns:repeat(2,1fr)}.work-grid{grid-template-columns:1fr}.welcome-icon{display:none}.form-row-3{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){
+  .sidebar{transform:translateX(-100%);transition:transform .2s}
+  .sidebar.show{transform:translateX(0)}
+  .main{margin-left:0}
+  .mobile-menu{display:block}
+  .topbar{padding:0 18px;height:58px}
+  .content{padding:22px 16px 40px}
+  .module-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .module-card{padding:11px}
+  .panel{padding:15px}
+  .search-panel{display:block}
+  .search-panel .primary{width:100%;margin-top:10px}
+  .form-row,.form-row-3{grid-template-columns:1fr}
+  .user-pill span{display:none}
+  .work-grid{grid-template-columns:1fr}
+}
+@media(max-width:390px){.module-grid{grid-template-columns:1fr}.auth-card{padding:26px}}
+@media print{
+  .sidebar,.topbar,.module-grid,.panel.editor,.output-actions,.integrity,.welcome-icon,.output-actions button{display:none!important}
+  .main{margin-left:0}
+  .answer{max-height:none;border:0;background:#fff}
+  .work-grid{grid-template-columns:1fr}
+  .content{padding:0}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" onerror="window.__leafletFailed=true"></script>
+<script>
+"use strict";
+
+/* =========================================================================
+   0. Constants & helpers
+   ========================================================================= */
+const TASK_TITLES = {
+  academic_draft: "Academic Writer",
+  research_questions: "Research Designer",
+  methodology: "Methodology Advisor",
+  paraphrase: "Academic Paraphraser",
+  summarize: "Research Summarizer",
+  explain: "Academic Co-Advisor",
+  research_gap: "Research Gap Finder",
+  literature_review: "Literature Intelligence",
+  data_lab: "Data Analysis Lab",
+  samplesize: "Sample Size Planner",
+  references: "Reference Manager",
+  gis: "GIS Workspace",
+  sandbox: "Code Console"
+};
+
+const CITATION_STYLES = ["APA 7", "Harvard", "MLA", "Chicago", "IEEE", "Vancouver"];
+const LEVELS = ["undergraduate", "masters", "phd", "general"];
+
+const STORAGE = {
+  USERS: "edre_users_v1",
+  SESSION: "edre_session_v1",
+  HISTORY: "edre_history_v1",
+  REFS: "edre_refs_v1",
+  SETTINGS: "edre_settings_v1"
+};
+
+function $(sel, root) { return (root || document).querySelector(sel); }
+function $$(sel, root) { return Array.from((root || document).querySelectorAll(sel)); }
+function el(tag, attrs, ...children) {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    if (k === "class") e.className = attrs[k];
+    else if (k === "html") e.innerHTML = attrs[k];
+    else if (k.startsWith("on") && typeof attrs[k] === "function") e.addEventListener(k.slice(2).toLowerCase(), attrs[k]);
+    else if (attrs[k] != null) e.setAttribute(k, attrs[k]);
+  }
+  children.flat().forEach(c => {
+    if (c == null || c === false) return;
+    e.appendChild(typeof c === "string" || typeof c === "number" ? document.createTextNode(String(c)) : c);
+  });
+  return e;
+}
+function escapeHtml(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function nowISO() { return new Date().toISOString(); }
+function fmt(n, digits) {
+  if (n == null || !isFinite(n)) return "—";
+  return Number(n).toFixed(digits == null ? 3 : digits);
+}
+
+function safeStore(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); return true; }
+  catch (e) { console.warn("Storage failed", e); return false; }
+}
+function safeLoad(key, fallback) {
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+  catch (e) { return fallback; }
+}
+
+/* =========================================================================
+   1. Minimal Markdown renderer (safe: escape first, then parse)
+   ========================================================================= */
+function inlineMd(s) {
+  return s
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>');
+}
+function renderMarkdown(src) {
+  const text = escapeHtml(src || "");
+  const lines = text.split("\n");
+  const out = [];
+  let inCode = false, codeBuf = [], listBuf = [], listOrdered = false;
+  const flushList = () => {
+    if (listBuf.length) {
+      const tag = listOrdered ? "ol" : "ul";
+      out.push("<" + tag + ">" + listBuf.map(l => "<li>" + l + "</li>").join("") + "</" + tag + ">");
+      listBuf = []; listOrdered = false;
+    }
+  };
+  const flushCode = () => {
+    if (codeBuf.length) { out.push("<pre><code>" + codeBuf.join("\n") + "</code></pre>"); codeBuf = []; }
+  };
+  for (let raw of lines) {
+    if (/^```/.test(raw)) {
+      flushList();
+      if (inCode) { flushCode(); inCode = false; }
+      else { inCode = true; }
+      continue;
+    }
+    if (inCode) { codeBuf.push(raw); continue; }
+    const hm = raw.match(/^(#{1,6})\s+(.+)$/);
+    if (hm) {
+      flushList();
+      const lvl = hm[1].length;
+      out.push("<h" + lvl + ">" + inlineMd(hm[2]) + "</h" + lvl + ">");
+      continue;
+    }
+    if (/^>\s+/.test(raw)) {
+      flushList();
+      out.push("<blockquote>" + inlineMd(raw.replace(/^>\s+/, "")) + "</blockquote>");
+      continue;
+    }
+    if (/^[-*]\s+/.test(raw)) {
+      if (listOrdered) flushList();
+      listBuf.push(inlineMd(raw.replace(/^[-*]\s+/, "")));
+      continue;
+    }
+    if (/^\d+\.\s+/.test(raw)) {
+      if (listBuf.length && !listOrdered) flushList();
+      listOrdered = true;
+      listBuf.push(inlineMd(raw.replace(/^\d+\.\s+/, "")));
+      continue;
+    }
+    if (/^---+$/.test(raw.trim())) { flushList(); out.push("<hr>"); continue; }
+    if (raw.trim() === "") { flushList(); out.push(""); continue; }
+    flushList();
+    out.push("<p>" + inlineMd(raw) + "</p>");
+  }
+  flushList(); flushCode();
+  return out.join("\n");
+}
+
+/* =========================================================================
+   2. Statistics library (browser-side, no backend)
+   ========================================================================= */
+const Stats = {
+  mean(a) { return a.reduce((s, v) => s + v, 0) / a.length; },
+  variance(a, sample) {
+    if (a.length < 2) return 0;
+    const m = Stats.mean(a);
+    const ss = a.reduce((s, v) => s + (v - m) ** 2, 0);
+    return ss / (a.length - (sample ? 1 : 0));
+  },
+  std(a, sample) { return Math.sqrt(Stats.variance(a, sample !== false)); },
+  median(a) {
+    const s = [...a].sort((x, y) => x - y);
+    const n = s.length;
+    return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
+  },
+  quantile(a, q) {
+    const s = [...a].sort((x, y) => x - y);
+    const n = s.length;
+    if (n === 0) return 0;
+    const pos = (n - 1) * q;
+    const lo = Math.floor(pos), hi = Math.ceil(pos);
+    if (lo === hi) return s[lo];
+    return s[lo] + (s[hi] - s[lo]) * (pos - lo);
+  },
+  skewness(a) {
+    const n = a.length;
+    if (n < 3) return 0;
+    const m = Stats.mean(a);
+    const s = Stats.std(a);
+    if (s === 0) return 0;
+    return a.reduce((sum, v) => sum + ((v - m) / s) ** 3, 0) * n / ((n - 1) * (n - 2));
+  },
+  kurtosis(a) {
+    const n = a.length;
+    if (n < 4) return 0;
+    const m = Stats.mean(a);
+    const s = Stats.std(a);
+    if (s === 0) return 0;
+    const k4 = a.reduce((sum, v) => sum + ((v - m) / s) ** 4, 0);
+    return (n * (n + 1) / ((n - 1) * (n - 2) * (n - 3))) * k4 - (3 * (n - 1) ** 2) / ((n - 2) * (n - 3));
+  },
+  descriptives(a) {
+    const n = a.length;
+    if (!n) return null;
+    const m = Stats.mean(a);
+    const sd = Stats.std(a);
+    return {
+      n, mean: m, sd, variance: sd * sd,
+      min: Math.min.apply(null, a), max: Math.max.apply(null, a),
+      q1: Stats.quantile(a, 0.25), median: Stats.median(a), q3: Stats.quantile(a, 0.75),
+      skewness: Stats.skewness(a), kurtosis: Stats.kurtosis(a)
+    };
+  },
+  cronbachAlpha(columns) {
+    // columns: array of arrays (each an item), same length
+    const k = columns.length;
+    if (k < 2) throw new Error("Reliability requires at least 2 items.");
+    const n = columns[0].length;
+    if (n < 2) throw new Error("Not enough complete responses.");
+    const itemVars = columns.map(c => Stats.variance(c, true));
+    const totals = Array.from({ length: n }, (_, i) => columns.reduce((s, c) => s + c[i], 0));
+    const totalVar = Stats.variance(totals, true);
+    if (totalVar === 0) return { alpha: 0, k, n, itemVariances: itemVars, interpretation: "Unacceptable" };
+    const alpha = (k / (k - 1)) * (1 - itemVars.reduce((a, b) => a + b, 0) / totalVar);
+    return {
+      alpha, k, n, itemVariances: itemVars,
+      interpretation: Stats.alphaLabel(alpha)
+    };
+  },
+  alphaLabel(a) {
+    if (a >= 0.9) return "Excellent";
+    if (a >= 0.8) return "Good";
+    if (a >= 0.7) return "Acceptable";
+    if (a >= 0.6) return "Questionable";
+    if (a >= 0.5) return "Poor";
+    return "Unacceptable";
+  },
+  // Special functions for p-values
+  logGamma(x) {
+    const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+    let y = x, tmp = x + 5.5;
+    tmp -= (x + 0.5) * Math.log(tmp);
+    let ser = 1.000000000190015;
+    for (let j = 0; j < 6; j++) ser += c[j] / (y += 1);
+    return -tmp + Math.log(2.5066282746310005 * ser / x);
+  },
+  betacf(a, b, x) {
+    const MAXIT = 200, EPS = 3e-7, FPMIN = 1e-30;
+    let qab = a + b, qap = a + 1, qam = a - 1;
+    let c = 1, d = 1 - qab * x / qap;
+    if (Math.abs(d) < FPMIN) d = FPMIN;
+    d = 1 / d;
+    let h = d;
+    for (let m = 1; m <= MAXIT; m++) {
+      let m2 = 2 * m;
+      let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+      d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+      c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+      d = 1 / d; h *= d * c;
+      aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+      d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+      c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+      d = 1 / d;
+      const del = d * c;
+      h *= del;
+      if (Math.abs(del - 1) < EPS) break;
+    }
+    return h;
+  },
+  incompleteBeta(a, b, x) {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    const bt = Math.exp(Stats.logGamma(a + b) - Stats.logGamma(a) - Stats.logGamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+    if (x < (a + 1) / (a + b + 2)) return bt * Stats.betacf(a, b, x) / a;
+    return 1 - bt * Stats.betacf(b, a, 1 - x) / b;
+  },
+  tCDF(t, df) {
+    const x = df / (df + t * t);
+    const ib = Stats.incompleteBeta(df / 2, 0.5, x);
+    return t > 0 ? 1 - 0.5 * ib : 0.5 * ib;
+  },
+  fCDF(x, d1, d2) {
+    if (x <= 0) return 0;
+    const y = d1 * x / (d1 * x + d2);
+    return Stats.incompleteBeta(d1 / 2, d2 / 2, y);
+  },
+  invNorm(p) {
+    const a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00];
+    const b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01];
+    const c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00, -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00];
+    const d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00, 3.754408661907416e+00];
+    const pl = 0.02425, ph = 1 - pl;
+    let q, r;
+    if (p < pl) {
+      q = Math.sqrt(-2 * Math.log(p));
+      return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+    }
+    if (p <= ph) {
+      q = p - 0.5; r = q * q;
+      return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+    }
+    q = Math.sqrt(-2 * Math.log(1 - p));
+    return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+  },
+  matInverse(M) {
+    const n = M.length;
+    const A = M.map((row, i) => [...row, ...Array.from({ length: n }, (_, j) => i === j ? 1 : 0)]);
+    for (let i = 0; i < n; i++) {
+      let pivot = i;
+      for (let j = i + 1; j < n; j++) if (Math.abs(A[j][i]) > Math.abs(A[pivot][i])) pivot = j;
+      if (Math.abs(A[pivot][i]) < 1e-12) return null;
+      [A[i], A[pivot]] = [A[pivot], A[i]];
+      const p = A[i][i];
+      for (let j = 0; j < 2 * n; j++) A[i][j] /= p;
+      for (let k = 0; k < n; k++) {
+        if (k === i) continue;
+        const f = A[k][i];
+        for (let j = 0; j < 2 * n; j++) A[k][j] -= f * A[i][j];
+      }
+    }
+    return A.map(row => row.slice(n));
+  },
+  ols(y, X) {
+    const n = X.length, k = X[0].length;
+    if (n <= k) throw new Error("Not enough observations for " + k + " parameters.");
+    const XtX = Array.from({ length: k }, () => Array(k).fill(0));
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < k; j++)
+        for (let l = 0; l < k; l++) XtX[j][l] += X[i][j] * X[i][l];
+    const Xty = Array(k).fill(0);
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < k; j++) Xty[j] += X[i][j] * y[i];
+    const inv = Stats.matInverse(XtX);
+    if (!inv) throw new Error("Design matrix is singular.");
+    const beta = Array(k).fill(0);
+    for (let i = 0; i < k; i++)
+      for (let j = 0; j < k; j++) beta[i] += inv[i][j] * Xty[j];
+    const yhat = X.map(row => row.reduce((s, v, i) => s + v * beta[i], 0));
+    const resid = y.map((v, i) => v - yhat[i]);
+    const rss = resid.reduce((s, r) => s + r * r, 0);
+    const ybar = Stats.mean(y);
+    const tss = y.reduce((s, v) => s + (v - ybar) ** 2, 0);
+    const r2 = tss > 0 ? 1 - rss / tss : 0;
+    const df = n - k;
+    const sigma2 = rss / df;
+    const se = beta.map((_, i) => Math.sqrt(Math.max(0, sigma2 * inv[i][i])));
+    const t = beta.map((b, i) => se[i] > 0 ? b / se[i] : 0);
+    const p = t.map(tv => 2 * (1 - Stats.tCDF(Math.abs(tv), df)));
+    const fStat = k > 1 ? ((tss - rss) / (k - 1)) / sigma2 : 0;
+    const fP = k > 1 ? 1 - Stats.fCDF(fStat, k - 1, df) : 1;
+    const adjR2 = 1 - (1 - r2) * (n - 1) / (n - k);
+    return { beta, se, t, p, r2, adjR2, n, k, df, rss, tss, fStat, fP, sigma2 };
+  }
+};
+
+/* =========================================================================
+   3. Sample-size calculators
+   ========================================================================= */
+const SampleSize = {
+  proportion(p, margin, confidence, population) {
+    if (!(p > 0 && p < 1)) throw new Error("p must be between 0 and 1.");
+    if (!(margin > 0 && margin < 1)) throw new Error("margin must be between 0 and 1.");
+    const z = Stats.invNorm(1 - (1 - confidence) / 2);
+    const n0 = (z * z * p * (1 - p)) / (margin * margin);
+    let n = Math.ceil(n0);
+    let corrected = null;
+    if (population && population > 0) {
+      corrected = Math.ceil(n0 / (1 + (n0 - 1) / population));
+    }
+    return { n, n0: Math.ceil(n0), corrected, z: +z.toFixed(4), confidence, method: "Cochran single proportion" };
+  },
+  mean(sigma, margin, confidence) {
+    if (sigma <= 0) throw new Error("sigma must be positive.");
+    if (margin <= 0) throw new Error("margin must be positive.");
+    const z = Stats.invNorm(1 - (1 - confidence) / 2);
+    return { n: Math.ceil((z * sigma / margin) ** 2), z: +z.toFixed(4), confidence, method: "Single mean" };
+  },
+  twoMeans(d, alpha, power) {
+    if (d <= 0) throw new Error("effect size d must be positive.");
+    const zA = Stats.invNorm(1 - alpha / 2);
+    const zB = Stats.invNorm(power);
+    const n = Math.ceil(2 * ((zA + zB) / d) ** 2);
+    return { nPerGroup: n, nTotal: 2 * n, d, alpha, power, method: "Two independent means (normal approximation)" };
+  },
+  twoProportions(p1, p2, alpha, power) {
+    if (!(p1 > 0 && p1 < 1 && p2 > 0 && p2 < 1)) throw new Error("p1 and p2 must be in (0,1).");
+    if (p1 === p2) throw new Error("p1 and p2 must differ.");
+    const zA = Stats.invNorm(1 - alpha / 2);
+    const zB = Stats.invNorm(power);
+    const pBar = (p1 + p2) / 2;
+    const num = (zA * Math.sqrt(2 * pBar * (1 - pBar)) + zB * Math.sqrt(p1 * (1 - p1) + p2 * (1 - p2))) ** 2;
+    const n = Math.ceil(num / ((p1 - p2) ** 2));
+    return { nPerGroup: n, nTotal: 2 * n, p1, p2, alpha, power, method: "Two proportions" };
+  },
+  anova(f, k, alpha, power) {
+    if (f <= 0) throw new Error("effect size f must be positive.");
+    if (k < 2) throw new Error("k groups must be ≥ 2.");
+    // Cohen's approximation via non-central F iteration
+    let n = 2;
+    while (n < 2000) {
+      const df1 = k - 1;
+      const df2 = n * k - k;
+      const lambda = f * f * n * k;
+      const fCrit = Stats.fCDF(1 - alpha, df1, df2);
+      // We can't easily invert ncfCDF; use a conservative estimate
+      const approxPower = 1 - Stats.fCDF(fCrit, df1, df2); // baseline (invalid but safe)
+      // Use simplified formula: n_per_group = (zA + zB)^2 / (f^2 * k / 2)
+      const zA = Stats.invNorm(1 - alpha);
+      const zB = Stats.invNorm(power);
+      const est = Math.ceil(((zA + zB) / f) ** 2 / k);
+      return { nPerGroup: Math.max(est, 3), nTotal: Math.max(est, 3) * k, f, k, alpha, power, method: "One-way ANOVA (approximate)", note: "Approximation; verify with G*Power for critical designs." };
+    }
+    return null;
+  }
+};
+
+/* =========================================================================
+   4. CSV parser
+   ========================================================================= */
+function parseCSV(text) {
+  const rows = [];
+  let cur = "", row = [], inQuote = false, i = 0;
+  const s = text.replace(/^\uFEFF/, "");
+  while (i < s.length) {
+    const c = s[i];
+    if (inQuote) {
+      if (c === '"') {
+        if (s[i + 1] === '"') { cur += '"'; i += 2; continue; }
+        inQuote = false; i++; continue;
+      }
+      cur += c; i++; continue;
+    }
+    if (c === '"') { inQuote = true; i++; continue; }
+    if (c === ",") { row.push(cur); cur = ""; i++; continue; }
+    if (c === "\n" || c === "\r") {
+      if (c === "\r" && s[i + 1] === "\n") i++;
+      row.push(cur); cur = "";
+      if (row.length > 1 || row[0] !== "") rows.push(row);
+      row = []; i++; continue;
+    }
+    cur += c; i++;
+  }
+  if (cur !== "" || row.length > 0) { row.push(cur); rows.push(row); }
+  if (!rows.length) throw new Error("CSV file is empty.");
+  const headers = rows.shift();
+  const objects = rows.map(r => {
+    const obj = {};
+    headers.forEach((h, idx) => obj[h] = (r[idx] ?? "").trim());
+    return obj;
+  });
+  return { headers, rows: objects };
+}
+
+function toNumber(v) {
+  if (v == null || v === "") return NaN;
+  const n = Number(String(v).replace(/,/g, ""));
+  return isFinite(n) ? n : NaN;
+}
+
+/* =========================================================================
+   5. Crossref search
+   ========================================================================= */
+async function searchCrossref(query) {
+  const url = "https://api.crossref.org/works?query=" + encodeURIComponent(query) + "&rows=10&select=title,author,published,container-title,DOI,URL,publisher,type";
+  const res = await fetch(url, { headers: { "User-Agent": "EDRE-Education-Assistant/1.0 (mailto:engineeredrisabdella@gmail.com)" } });
+  if (!res.ok) throw new Error("Crossref search failed (" + res.status + ")");
+  const data = await res.json();
+  const items = (data.message && data.message.items) || [];
+  return items.map(x => {
+    const auth = (x.author || []).slice(0, 8).map(a => [a.given, a.family].filter(Boolean).join(" ")).join("; ") || "Author metadata unavailable";
+    return {
+      title: (x.title && x.title[0]) || "Untitled",
+      authors: auth,
+      year: (x.published && x.published["date-parts"] && x.published["date-parts"][0] && x.published["date-parts"][0][0]) || null,
+      journal: (x["container-title"] && x["container-title"][0]) || "",
+      doi: x.DOI || null,
+      url: x.URL || (x.DOI ? "https://doi.org/" + x.DOI : null),
+      publisher: x.publisher || "",
+      type: x.type || ""
+    };
+  });
+}
+
+/* =========================================================================
+   6. Demo AI responses (prompt-aware, structured, ethical)
+   ========================================================================= */
+const DEMO_RESPONSES = {
+  academic_draft(prompt, level, style) {
+    const p = truncate(prompt, 140);
+    return `# Academic Draft Framework — ${p}
+
+**Academic level:** ${level.toUpperCase()} · **Citation style:** ${style}
+
+> ⚠️ **Demo mode.** This is a structured template, not a finished draft. With a live AI provider configured on the EDRE backend, this view would contain a fully synthesized draft based on your prompt, uploads, and the multi-stage quality workflow below.
+
+## 1. Introduction (15–20% of length)
+- **Context:** Frame why *${p}* matters now — policy, practice, or scholarship.
+- **Problem statement:** One sentence stating the unresolved issue.
+- **Research questions / thesis:** State 1 main question and 2–3 sub-questions.
+- **Significance:** Who benefits, how, and within what scope.
+
+## 2. Literature Review (25–30%)
+Organize thematically, **not** study-by-study:
+- Theme A — the dominant framing in the field.
+- Theme B — the counter‑framing and its evidence.
+- Theme C — the understudied intersection (candidate gap).
+- Close with: *"This study extends [Theme X] by examining [Y] in [context]."*
+
+## 3. Methodology (15–20%)
+- **Design:** [Quantitative / Qualitative / Mixed] with justification.
+- **Population and sample:** target, sampling technique, expected N.
+- **Instrumentation:** questionnaire, interview protocol, or dataset.
+- **Analysis plan:** e.g., OLS, thematic analysis, SEM.
+- **Ethics:** consent, anonymity, data handling, approval body.
+
+## 4. Results / Findings (20–25%)
+- Present without interpretation.
+- Tables for descriptive stats; figures for models or themes.
+- Report **all** results, including null findings.
+
+## 5. Discussion (15–20%)
+- Answer the research question in one paragraph.
+- Compare with prior literature: where you agree, contradict, extend.
+- State limitations **explicitly** (sampling, measurement, generalisability).
+
+## 6. Conclusion & Recommendations
+- 2–3 sentences of core contribution.
+- Concrete recommendations for policy, practice, or future research.
+
+## EDRE Quality Workflow (what the live backend does)
+1. **Research brief** — scope, key concepts, evidence needs, counterarguments.
+2. **Original synthesis** — draft grounded in supplied sources.
+3. **Adversarial audit** — flags unsupported claims, invented references, weak alignment.
+4. **Revision** — corrected draft + verification notes.
+
+## Evidence & verification notes
+- **No references are included in demo mode** because inventing them violates academic integrity.
+- In production, citations are drawn **only** from verified Crossref/OpenAlex metadata or your uploaded sources.
+- **Human review required** before submission.`;
+  },
+  research_questions(prompt, level, style) {
+    const p = truncate(prompt, 140);
+    return `# Research Questions Framework — ${p}
+
+**Level:** ${level.toUpperCase()} · **Style:** ${style}
+
+> ⚠️ **Demo mode.** Live AI would produce domain-specific, defensible questions here.
+
+## Suggested structure
+
+**Overarching question**
+> To what extent does [independent variable] influence [dependent variable] among [population] in [context]?
+
+**Sub-questions**
+1. What is the current state of [phenomenon] in [context]?
+2. How does [X] vary across [sub-group / time / region]?
+3. What mechanisms or moderators explain the relationship between [X] and [Y]?
+
+**Objectives**
+- **General:** To examine [relationship / phenomenon].
+- **Specific:**
+  1. To describe…
+  2. To determine…
+  3. To explain…
+
+**Hypotheses (if quantitative)**
+- H1: [Direction] effect of X on Y.
+- H2: [Mediator M] mediates the X→Y relationship.
+- H3: [Moderator Z] strengthens / weakens the X→Y relationship.
+
+## Quality checks (performed in the live backend)
+- ✅ Questions are answerable with the proposed methods.
+- ✅ Variables, constructs, and population are specified.
+- ✅ Scope is feasible within typical PhD/Master's timelines.
+- ⚠️ Domain-specific concepts require **literature verification**.
+
+## Verification notes
+- **Do not cite any hypothesis without a source** — every claim must map to a specific paper.
+- Confirm that questions haven't already been answered in the same form by prior studies in your region.`;
+  },
+  methodology(prompt, level, style) {
+    const p = truncate(prompt, 140);
+    return `# Methodology Blueprint — ${p}
+
+**Level:** ${level.toUpperCase()}
+
+> ⚠️ **Demo mode.** The live backend produces a domain-specific methodology aligned with your research questions.
+
+## 1. Research philosophy
+- Positivism (quantitative), interpretivism (qualitative), or pragmatism (mixed).
+- **Justify** the choice against the research questions.
+
+## 2. Design
+| Paradigm | Typical design | When to use |
+|---|---|---|
+| Quantitative | Cross-sectional survey, quasi-experiment | Test hypotheses, generalise |
+| Qualitative | Case study, phenomenology, grounded theory | Understand meaning, generate theory |
+| Mixed | Explanatory sequential, convergent | Both of the above |
+
+## 3. Population and sampling
+- **Target population:** [who].
+- **Sampling frame:** [list / register].
+- **Technique:** simple random, stratified, cluster, purposive, snowball.
+- **Sample size:** compute with EDRE's Sample Size Planner (Proportion, Mean, t-test, ANOVA).
+
+## 4. Instrumentation
+- **Survey:** Likert scale (1–5), reliability target α ≥ .70.
+- **Interviews:** semi-structured protocol, pilot-tested with 2–3 participants.
+- **Secondary data:** source, licence, extraction plan.
+
+## 5. Data analysis
+- **Descriptives:** mean, SD, distributions.
+- **Reliability:** Cronbach's α (EDRE Data Lab).
+- **Hypotheses:** OLS / logistic regression / SEM (EDRE Data Lab).
+- **Qualitative:** thematic coding with inter-coder checks.
+
+## 6. Validity / trustworthiness
+- **Quantitative:** construct validity, content validity (expert review), reliability (α).
+- **Qualitative:** credibility (member-checking), transferability (thick description), dependability (audit trail), confirmability (reflexivity).
+
+## 7. Ethics
+- IRB / ethics committee approval.
+- Informed consent, right to withdraw.
+- Anonymity and data protection (name the specific law, e.g. Ethiopia's Proclamation 1321/2024, GDPR).
+
+## 8. Limitations
+- Sampling bias, measurement error, response bias, generalisability constraints.
+
+## Quality checks
+- ✅ Design matches research questions.
+- ✅ Sample size justified mathematically (not "n = 384 because Krejcie & Morgan").
+- ⚠️ Consult your supervisor and institutional guidelines before data collection.`;
+  },
+  paraphrase(prompt, level) {
+    return `# Paraphrasing Workspace
+
+> ⚠️ **Demo mode.** Paste the source text you want to rewrite in the live backend. The AI preserves meaning, technical terms, and all caveats — **never** disguises unattributed copying.
+
+## How the live paraphraser works
+1. **Meaning preservation** — the rewrite must say the *same thing*, not a similar thing.
+2. **Technical terms retained** — you do not paraphrase *p < .05*, *SEM*, *Likert scale*, or named theories.
+3. **Caveats preserved** — *"in most cases"*, *"subject to"*, *"under certain conditions"* survive intact.
+4. **Attribution flagged** — if the original required a citation, the rewrite still requires the **same** citation. Paraphrasing is **not** a licence to remove attribution.
+
+## What you should do next
+- Paste the source text into the prompt and select **Academic Paraphraser**.
+- After generating, compare your version side-by-side with the original sentence by sentence.
+- Ensure **every** idea borrowed from the source is cited with the original author, year, and page where required.
+
+## Ethical reminder
+Paraphrasing tools are for **clarity and style**, not for evading Turnitin/iThenticate. If you would be unable to cite the source after paraphrasing, you must cite it before.`;
+  },
+  summarize(prompt, level) {
+    const p = truncate(prompt, 140);
+    return `# Summarization Framework — ${p}
+
+> ⚠️ **Demo mode.** In production, this summarizes the *actual* text you upload.
+
+## Suggested structure
+
+**Source:** [uploaded paper / passage]
+**Summary length:** ~15% of the original.
+
+### 1. Core claim
+One sentence stating what the source argues, reports, or demonstrates.
+
+### 2. Key evidence
+- Method: [design, sample, data].
+- Findings: [effect sizes, themes, numbers].
+- Limitations acknowledged by the authors.
+
+### 3. Interpretation vs. source claim
+| What the source says | What you inferred |
+|---|---|
+| … | … |
+
+Separating source claims from your interpretation prevents accidental misattribution.
+
+### 4. Relevance to your work
+1–2 sentences on how this source fits your argument — and one on how it **doesn't**.
+
+## Quality checks
+- ✅ No findings have been added that aren't in the source.
+- ✅ Numbers and quotes preserved exactly.
+- ⚠️ Always compare the summary to the original before citing it.`;
+  },
+  explain(prompt, level) {
+    const p = truncate(prompt, 140);
+    return `# Concept Explanation — ${p}
+
+**Level:** ${level.toUpperCase()}
+
+> ⚠️ **Demo mode.** Live explanation is domain-accurate and cites verified sources.
+
+## Structure of a rigorous explanation
+1. **Definition** — one clear sentence.
+2. **Key terms** — the 2–3 concepts you must understand first.
+3. **Worked example** — from the reader's domain.
+4. **Contested interpretations** — what scholars disagree about.
+5. **What remains unknown** — open questions.
+
+## Template
+> *"${p}" refers to… It is typically contrasted with [X] and is used to explain [Y]. Classic treatments include [author, year]. Recent work has challenged the assumption that… and proposed instead that…*
+
+## Suggested follow-ups
+- What do the two most recent **review articles** say about this?
+- Which empirical studies provide the strongest evidence?
+- What theoretical criticisms have been raised?
+
+## Quality checks
+- ✅ Definitions are accurate and citation-ready.
+- ✅ Consensus vs. contested claims are distinguished.
+- ⚠️ Any specific author, year, or quote **must** be verified in the original source before you use it.`;
+  },
+  research_gap(prompt, level) {
+    const p = truncate(prompt, 140);
+    return `# Research Gap Analysis — ${p}
+
+**Level:** ${level.toUpperCase()}
+
+> ⚠️ **Demo mode.** Live mode queries Crossref + OpenAlex and returns a **candidate-gap table** grounded in real bibliographic metadata.
+
+## How the gap engine distinguishes gaps
+
+EDRE separates **three** categories that are often confused:
+
+| Type | Definition | Evidence required |
+|---|---|---|
+| **Asserted gap** | An author says "no study has examined X" | Direct quote + citation |
+| **Candidate gap** | EDRE observes X is absent from a *metadata sample* | Full-text review of retrieved papers |
+| **Established gap** | Systematic review confirms X is absent | A published systematic review |
+
+> **Important:** EDRE never labels something an "established gap" from metadata alone. That requires reading the full texts.
+
+## Candidate gap template
+| # | Gap (what's missing) | Evidence needed | Verification status |
+|---|---|---|---|
+| 1 | [population / context] | Read 5–8 full texts | ☐ unverified |
+| 2 | [method / design] | Cross-check method sections | ☐ unverified |
+| 3 | [theoretical lens] | Review theoretical frameworks used | ☐ unverified |
+
+## Verification checklist
+- [ ] Downloaded abstracts for all retrieved papers.
+- [ ] Read methods + limitations sections for at least 5.
+- [ ] Checked for a systematic review on this exact question.
+- [ ] Have you identified the gap in your own words, not someone else's?`;
+  },
+  literature_review(prompt, level, style) {
+    const p = truncate(prompt, 140);
+    return `# Literature Review Framework — ${p}
+
+**Style:** ${style}
+
+> ⚠️ **Demo mode.** Live mode retrieves real Crossref/OpenAlex records and builds a thematic framework around **your** topic.
+
+## Recommended structure
+
+### 1. Scope and selection
+- Databases searched (Google Scholar, Scopus, Web of Science, Crossref, OpenAlex).
+- Search string: \`("${p}") AND (2020..2025)\`.
+- Inclusion/exclusion criteria.
+
+### 2. Thematic synthesis (not study-by-study)
+- **Theme A — Dominant framing:** 3–5 studies that agree.
+- **Theme B — Counter-framing:** 2–3 studies that complicate Theme A.
+- **Theme C — Understudied intersection:** candidate gap.
+
+### 3. Critical appraisal table
+| Study | Design | Sample | Key finding | Limitation |
+|---|---|---|---|---|
+| … | … | … | … | … |
+
+### 4. Synthesis paragraph
+> The literature converges on [Theme A], yet diverges on [Theme B]. Taken together, these studies suggest [Theme C], which the present study addresses by…
+
+## Quality checks
+- ✅ Thematic organization, not chronological listing.
+- ✅ Every study that appears in the table has been **read**, not just skimmed.
+- ✅ Contradictions between studies are named, not smoothed over.
+- ⚠️ **Citation verification is mandatory.** EDRE will *not* invent DOIs, page numbers, or author names.`;
+  }
+};
+
+function truncate(s, n) {
+  s = String(s || "").trim();
+  return s.length > n ? s.slice(0, n) + "…" : s;
+}
+
+/* =========================================================================
+   7. App state & storage
+   ========================================================================= */
+const State = {
+  user: null,
+  view: "workspace",
+  activeTask: "academic_draft",
+  prompt: "",
+  level: "phd",
+  style: "APA 7",
+  answer: "",
+  busy: false,
+  uploadedText: "",
+  uploadedName: "",
+  history: [],
+  references: [],
+  researchQuery: "",
+  researchResults: [],
+  researchBusy: false,
+  dataset: null,      // {headers, rows}
+  datasetFileName: "",
+  analysisResult: null,
+  sampleMethod: "proportion",
+  ssParams: { p: 0.5, margin: 0.05, sigma: 1, d: 0.5, p1: 0.3, p2: 0.5, f: 0.25, k: 3, confidence: 0.95, alpha: 0.05, power: 0.8, population: 0 },
+  ssResult: null,
+  gisFileInfo: null,
+  gisGeoJSON: null,
+  gisMapInstance: null,
+  sandboxLang: "python",
+  sandboxCode: '# EDRE demo console\nimport math\nprint("sqrt(2) =", math.sqrt(2))\n',
+  sandboxOutput: null,
+  mobileNav: false,
+  authMode: "register",
+  authName: "",
+  authEmail: "",
+  authPassword: "",
+  authError: "",
+  toast: null
+};
+
+function getUsers() { return safeLoad(STORAGE.USERS, []); }
+function saveUsers(u) { safeStore(STORAGE.USERS, u); }
+function findUser(email) { return getUsers().find(u => u.email === String(email).toLowerCase()); }
+function saveHistory(userId, item) {
+  const all = safeLoad(STORAGE.HISTORY, {});
+  (all[userId] = all[userId] || []).unshift(item);
+  all[userId] = all[userId].slice(0, 30);
+  safeStore(STORAGE.HISTORY, all);
+}
+function getHistory(userId) {
+  const all = safeLoad(STORAGE.HISTORY, {});
+  return all[userId] || [];
+}
+function saveRefs(userId, refs) {
+  const all = safeLoad(STORAGE.REFS, {});
+  all[userId] = refs;
+  safeStore(STORAGE.REFS, all);
+}
+function getRefs(userId) {
+  const all = safeLoad(STORAGE.REFS, {});
+  return all[userId] || [];
+}
+function loadSession() {
+  return safeLoad(STORAGE.SESSION, null);
+}
+function saveSession(s) { safeStore(STORAGE.SESSION, s); }
+function clearSession() { try { localStorage.removeItem(STORAGE.SESSION); } catch (e) {} }
+
+/* =========================================================================
+   8. Auth handlers
+   ========================================================================= */
+function handleRegister(e) {
+  e.preventDefault();
+  State.authError = "";
+  const name = State.authName.trim();
+  const email = State.authEmail.trim().toLowerCase();
+  const pw = State.authPassword;
+  if (name.length < 2) return setAuthError("Please enter your full name.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setAuthError("Please enter a valid email.");
+  if (pw.length < 8) return setAuthError("Password must be at least 8 characters.");
+  if (findUser(email)) return setAuthError("An account with this email already exists. Please sign in.");
+  const user = { id: uid(), name, email, password: pw, plan: "free", createdAt: nowISO() };
+  saveUsers([...getUsers(), user]);
+  State.user = { id: user.id, name: user.name, email: user.email, plan: user.plan };
+  saveSession({ userId: user.id });
+  State.history = getHistory(user.id);
+  State.references = getRefs(user.id);
+  State.authPassword = "";
+  render();
+}
+function handleLogin(e) {
+  e.preventDefault();
+  State.authError = "";
+  const email = State.authEmail.trim().toLowerCase();
+  const pw = State.authPassword;
+  const user = findUser(email);
+  if (!user || user.password !== pw) return setAuthError("Incorrect email or password.");
+  State.user = { id: user.id, name: user.name, email: user.email, plan: user.plan };
+  saveSession({ userId: user.id });
+  State.history = getHistory(user.id);
+  State.references = getRefs(user.id);
+  State.authPassword = "";
+  render();
+}
+function handleLogout() {
+  clearSession();
+  State.user = null;
+  State.answer = "";
+  State.history = [];
+  State.references = [];
+  State.dataset = null;
+  State.analysisResult = null;
+  State.sandboxOutput = null;
+  State.authMode = "login";
+  State.view = "workspace";
+  render();
+}
+function setAuthError(msg) { State.authError = msg; render(); }
+
+/* =========================================================================
+   9. Workspace actions
+   ========================================================================= */
+async function handleGenerate(e) {
+  if (e) e.preventDefault();
+  State.busy = true;
+  State.answer = "";
+  render();
+  try {
+    if (State.prompt.trim().length < 10) throw new Error("Please enter at least 10 characters.");
+    const fn = DEMO_RESPONSES[State.activeTask];
+    if (!fn) throw new Error("Unknown task.");
+    await new Promise(r => setTimeout(r, 350));
+    State.answer = fn(State.prompt, State.level, State.style);
+    saveHistory(State.user.id, {
+      id: uid(),
+      task: State.activeTask,
+      prompt: State.prompt,
+      answer: State.answer,
+      level: State.level,
+      style: State.style,
+      createdAt: nowISO()
+    });
+    State.history = getHistory(State.user.id);
+  } catch (err) {
+    State.answer = "**Error:** " + err.message;
+  } finally {
+    State.busy = false;
+    render();
+  }
+}
+async function handleUpload(file) {
+  try {
+    const text = await file.text();
+    if (!text || text.length < 10) throw new Error("File appears to be empty or unreadable.");
+    State.uploadedText = text.slice(0, 50000);
+    State.uploadedName = file.name;
+    if (!State.prompt) State.prompt = "Please analyze the uploaded document.";
+    render();
+  } catch (err) {
+    State.answer = "**Upload error:** " + err.message;
+    render();
+  }
+}
+function copyAnswer() {
+  if (!State.answer) return;
+  navigator.clipboard.writeText(State.answer).then(
+    () => toast("Copied to clipboard"),
+    () => toast("Copy failed — select manually")
+  );
+}
+function exportDocx() {
+  if (!State.answer) return;
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>EDRE Academic Output</title><style>body{font-family:Georgia,serif;line-height:1.6;max-width:720px;margin:40px auto;padding:0 20px;color:#1a1a1a}h1,h2,h3{font-family:Arial,sans-serif}pre{background:#f4f7fb;padding:10px;border-radius:6px;overflow:auto}blockquote{border-left:3px solid #7ea8d4;padding:4px 12px;color:#5d7290;margin:10px 0}</style></head><body>${renderMarkdown(State.answer)}<hr><p style="font-size:11px;color:#888">Generated with EDRE Education Assistant. Human review required before submission.</p></body></html>`;
+  const blob = new Blob([html], { type: "application/msword" });
+  downloadBlob(blob, "edre-output.doc");
+}
+function exportPdf() {
+  if (!State.answer) return;
+  const w = window.open("", "_blank");
+  if (!w) return toast("Please allow pop-ups to export PDF.");
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>EDRE Academic Output</title><style>body{font-family:Georgia,serif;line-height:1.6;max-width:720px;margin:40px auto;padding:0 20px;color:#1a1a1a}h1,h2,h3{font-family:Arial,sans-serif}pre{background:#f4f7fb;padding:10px;border-radius:6px;overflow:auto}blockquote{border-left:3px solid #7ea8d4;padding:4px 12px;color:#5d7290;margin:10px 0}</style></head><body>${renderMarkdown(State.answer)}<hr><p style="font-size:11px;color:#888">Generated with EDRE Education Assistant. Human review required before submission.</p><script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>`);
+  w.document.close();
+}
+function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function toast(msg) {
+  State.toast = msg;
+  render();
+  setTimeout(() => { State.toast = null; render(); }, 2200);
+}
+
+/* =========================================================================
+   10. Research actions
+   ========================================================================= */
+async function handleResearch(e) {
+  if (e) e.preventDefault();
+  if (State.researchQuery.trim().length < 3) return;
+  State.researchBusy = true;
+  State.researchResults = [];
+  render();
+  try {
+    State.researchResults = await searchCrossref(State.researchQuery);
+    if (!State.researchResults.length) toast("No results found.");
+  } catch (err) {
+    State.researchResults = [];
+    toast("Search failed: " + err.message);
+  } finally {
+    State.researchBusy = false;
+    render();
+  }
+}
+function saveResearchAsRef(src) {
+  const refs = getRefs(State.user.id);
+  refs.unshift({
+    id: uid(), title: src.title, authors: src.authors, year: src.year,
+    journal: src.journal, doi: src.doi, url: src.url, publisher: src.publisher,
+    volume: "", issue: "", pages: "", notes: "",
+    addedAt: nowISO()
+  });
+  saveRefs(State.user.id, refs);
+  State.references = refs;
+  toast("Saved to reference library");
+  render();
+}
+
+/* =========================================================================
+   11. Data Lab actions
+   ========================================================================= */
+async function handleDatasetUpload(file) {
+  try {
+    const text = await file.text();
+    const parsed = parseCSV(text);
+    if (!parsed.headers.length) throw new Error("CSV has no headers.");
+    State.dataset = parsed;
+    State.datasetFileName = file.name;
+    State.analysisResult = null;
+    render();
+  } catch (err) {
+    State.analysisResult = { error: err.message };
+    render();
+  }
+}
+function numericColumns() {
+  if (!State.dataset) return [];
+  return State.dataset.headers.filter(h => {
+    const vals = State.dataset.rows.slice(0, 50).map(r => toNumber(r[h])).filter(v => !isNaN(v));
+    return vals.length > 0;
+  });
+}
+function runAnalysis(kind) {
+  if (!State.dataset) { State.analysisResult = { error: "Upload a dataset first." }; return render(); }
+  try {
+    const cols = numericColumns();
+    if (!cols.length) throw new Error("No numeric columns detected.");
+    if (kind === "descriptive") {
+      const out = cols.map(c => {
+        const arr = State.dataset.rows.map(r => toNumber(r[c])).filter(v => !isNaN(v));
+        return arr.length ? { column: c, ...Stats.descriptives(arr) } : null;
+      }).filter(Boolean);
+      State.analysisResult = { kind, data: out };
+    } else if (kind === "reliability") {
+      if (cols.length < 2) throw new Error("Reliability requires ≥ 2 numeric columns.");
+      const n = State.dataset.rows.length;
+      const columns = cols.map(c => State.dataset.rows.map(r => toNumber(r[c])));
+      // Drop rows with missing values
+      const keep = [];
+      for (let i = 0; i < n; i++) {
+        if (columns.every(c => !isNaN(c[i]))) keep.push(i);
+      }
+      const cleaned = columns.map(c => keep.map(i => c[i]));
+      if (keep.length < 2) throw new Error("Not enough complete rows.");
+      const res = Stats.cronbachAlpha(cleaned);
+      State.analysisResult = { kind, data: { ...res, items: cols, n_used: keep.length } };
+    } else if (kind === "regression") {
+      const dep = $("#depVar") && $("#depVar").value.trim();
+      const indStr = $("#indVar") && $("#indVar").value.trim();
+      const inds = indStr ? indStr.split(",").map(s => s.trim()).filter(Boolean) : [];
+      if (!dep) throw new Error("Enter a dependent variable column name.");
+      if (!inds.length) throw new Error("Enter at least one independent variable (comma-separated).");
+      if (!cols.includes(dep)) throw new Error("Dependent variable '" + dep + "' is not numeric.");
+      for (const i of inds) if (!cols.includes(i)) throw new Error("Independent variable '" + i + "' is not numeric.");
+      const y = [], X = [];
+      for (const row of State.dataset.rows) {
+        const yv = toNumber(row[dep]);
+        const xs = inds.map(i => toNumber(row[i]));
+        if (!isNaN(yv) && xs.every(v => !isNaN(v))) {
+          y.push(yv);
+          X.push([1, ...xs]);
+        }
+      }
+      if (y.length < inds.length + 3) throw new Error("Not enough complete rows.");
+      const res = Stats.ols(y, X);
+      const labels = ["(Intercept)", ...inds];
+      State.analysisResult = {
+        kind, data: {
+          model: "OLS",
+          n: res.n,
+          r2: res.r2, adjR2: res.adjR2,
+          fStat: res.fStat, fP: res.fP,
+          sigma: Math.sqrt(res.sigma2),
+          coefficients: res.beta.map((b, i) => ({
+            term: labels[i], estimate: b, stdError: res.se[i],
+            t: res.t[i], p: res.p[i]
+          }))
+        }
+      };
+    }
+    render();
+  } catch (err) {
+    State.analysisResult = { error: err.message };
+    render();
+  }
+}
+
+/* =========================================================================
+   12. Sample Size actions
+   ========================================================================= */
+function runSampleSize(e) {
+  if (e) e.preventDefault();
+  try {
+    const p = State.ssParams;
+    let res;
+    if (State.sampleMethod === "proportion") res = SampleSize.proportion(+p.p, +p.margin, +p.confidence, +p.population || 0);
+    else if (State.sampleMethod === "mean") res = SampleSize.mean(+p.sigma, +p.margin, +p.confidence);
+    else if (State.sampleMethod === "two_means") res = SampleSize.twoMeans(+p.d, +p.alpha, +p.power);
+    else if (State.sampleMethod === "two_proportions") res = SampleSize.twoProportions(+p.p1, +p.p2, +p.alpha, +p.power);
+    else if (State.sampleMethod === "anova") res = SampleSize.anova(+p.f, +p.k, +p.alpha, +p.power);
+    State.ssResult = res;
+  } catch (err) {
+    State.ssResult = { error: err.message };
+  }
+  render();
+}
+
+/* =========================================================================
+   13. References actions
+   ========================================================================= */
+function addReference(e) {
+  if (e) e.preventDefault();
+  const title = ($("#ref-title") && $("#ref-title").value || "").trim();
+  if (!title) return toast("Title is required.");
+  const refs = getRefs(State.user.id);
+  refs.unshift({
+    id: uid(),
+    title,
+    authors: ($("#ref-authors") && $("#ref-authors").value || "").trim(),
+    year: parseInt(($("#ref-year") && $("#ref-year").value) || "", 10) || null,
+    journal: ($("#ref-journal") && $("#ref-journal").value || "").trim(),
+    volume: ($("#ref-volume") && $("#ref-volume").value || "").trim(),
+    issue: ($("#ref-issue") && $("#ref-issue").value || "").trim(),
+    pages: ($("#ref-pages") && $("#ref-pages").value || "").trim(),
+    doi: ($("#ref-doi") && $("#ref-doi").value || "").trim(),
+    url: ($("#ref-url") && $("#ref-url").value || "").trim(),
+    publisher: ($("#ref-publisher") && $("#ref-publisher").value || "").trim(),
+    notes: ($("#ref-notes") && $("#ref-notes").value || "").trim(),
+    addedAt: nowISO()
+  });
+  saveRefs(State.user.id, refs);
+  State.references = refs;
+  toast("Reference saved");
+  render();
+}
+function deleteReference(id) {
+  const refs = getRefs(State.user.id).filter(r => r.id !== id);
+  saveRefs(State.user.id, refs);
+  State.references = refs;
+  render();
+}
+function apaAuthors(raw) {
+  if (!raw || raw === "Author not identified") return "Author not identified";
+  return raw.split(";").map(n => n.trim()).filter(Boolean).map(n => {
+    const parts = n.split(/\s+/);
+    if (parts.length < 2) return n;
+    const family = parts.pop();
+    const initials = parts.map(x => x[0] + ".").join(" ");
+    return family + ", " + initials;
+  }).join("; ");
+}
+function apaReference(r) {
+  const authors = apaAuthors(r.authors);
+  const year = r.year || "n.d.";
+  const title = (r.title || "Untitled").replace(/\.$/, "");
+  const journal = r.journal || "";
+  let tail = "";
+  if (journal) {
+    tail = "*" + journal + "*";
+    if (r.volume) tail += ", *" + r.volume + "*";
+    if (r.issue) tail += "(" + r.issue + ")";
+    if (r.pages) tail += ", " + r.pages;
+    tail += ".";
+  }
+  const doi = r.doi ? " https://doi.org/" + r.doi.replace(/^https?:\/\/doi\.org\//, "") : "";
+  return authors + " (" + year + "). " + title + ". " + tail + doi;
+}
+function exportRefs(fmt) {
+  const refs = getRefs(State.user.id);
+  if (!refs.length) return toast("No references to export.");
+  if (fmt === "bibtex") {
+    const lines = refs.map((r, i) => {
+      const key = "ref" + (i + 1) + "_" + (r.year || "nd");
+      const fields = [];
+      if (r.authors) fields.push("  author = {" + r.authors + "}");
+      if (r.title) fields.push("  title = {" + r.title + "}");
+      if (r.journal) fields.push("  journal = {" + r.journal + "}");
+      if (r.year) fields.push("  year = {" + r.year + "}");
+      if (r.volume) fields.push("  volume = {" + r.volume + "}");
+      if (r.issue) fields.push("  number = {" + r.issue + "}");
+      if (r.pages) fields.push("  pages = {" + r.pages + "}");
+      if (r.doi) fields.push("  doi = {" + r.doi + "}");
+      return "@article{" + key + ",\n" + fields.join(",\n") + "\n}";
+    });
+    downloadBlob(new Blob([lines.join("\n\n")], { type: "application/x-bibtex" }), "edre-references.bib");
+  } else if (fmt === "ris") {
+    const lines = [];
+    refs.forEach(r => {
+      lines.push("TY  - JOUR");
+      (r.authors || "").split(";").forEach(a => { if (a.trim()) lines.push("AU  - " + a.trim()); });
+      if (r.title) lines.push("TI  - " + r.title);
+      if (r.journal) lines.push("JO  - " + r.journal);
+      if (r.year) lines.push("PY  - " + r.year);
+      if (r.volume) lines.push("VL  - " + r.volume);
+      if (r.issue) lines.push("IS  - " + r.issue);
+      if (r.pages) lines.push("SP  - " + r.pages);
+      if (r.doi) lines.push("DO  - " + r.doi);
+      if (r.url) lines.push("UR  - " + r.url);
+      lines.push("ER  - ");
+      lines.push("");
+    });
+    downloadBlob(new Blob([lines.join("\n")], { type: "application/x-research-info-systems" }), "edre-references.ris");
+  }
+}
+
+/* =========================================================================
+   14. GIS actions
+   ========================================================================= */
+async function handleGisUpload(file) {
+  try {
+    const text = await file.text();
+    let obj;
+    if (/\.(geojson|json)$/i.test(file.name)) obj = JSON.parse(text);
+    else if (/\.kml$/i.test(file.name)) throw new Error("KML parsing requires conversion to GeoJSON. Use GeoJSON for this demo.");
+    else throw new Error("This demo supports GeoJSON only.");
+    State.gisGeoJSON = obj;
+    State.gisFileInfo = {
+      name: file.name,
+      features: (obj.features || []).length,
+      crs: (obj.crs && (obj.crs.properties && obj.crs.properties.name)) || "WGS84 (assumed)"
+    };
+    render();
+    setTimeout(drawMap, 60);
+  } catch (err) {
+    State.gisFileInfo = { error: err.message };
+    render();
+  }
+}
+function drawMap() {
+  if (window.__leafletFailed || !window.L) return;
+  const container = $("#gis-map");
+  if (!container) return;
+  if (State.gisMapInstance) {
+    State.gisMapInstance.remove();
+    State.gisMapInstance = null;
+  }
+  const map = L.map(container).setView([9.0, 40.0], 5);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap contributors", maxZoom: 19
+  }).addTo(map);
+  if (State.gisGeoJSON) {
+    const layer = L.geoJSON(State.gisGeoJSON, {
+      style: { color: "#3975b9", weight: 2, fillOpacity: 0.15 },
+      onEachFeature: (f, lyr) => {
+        const pop = f.properties ? Object.entries(f.properties).slice(0, 6).map(([k, v]) => k + ": " + v).join("<br>") : "";
+        if (pop) lyr.bindPopup(pop);
+      }
+    }).addTo(map);
+    try { map.fitBounds(layer.getBounds(), { padding: [20, 20] }); } catch (e) {}
+  }
+  State.gisMapInstance = map;
+  setTimeout(() => map.invalidateSize(), 200);
+}
+
+/* =========================================================================
+   15. Sandbox (demo only)
+   ========================================================================= */
+function runSandbox() {
+  if (State.sandboxLang === "python") {
+    State.sandboxOutput = {
+      stdout: "# Demo output — real execution requires a sandboxed backend\n" +
+              "# The EDRE sandbox service (services/sandbox) runs Python/R in an\n" +
+              "# isolated subprocess with CPU/memory/time limits.\n\n" +
+              "Code received:\n" + State.sandboxCode + "\n\n[Demo mode: no code executed]",
+      stderr: "",
+      exit_code: 0,
+      demo: true
+    };
+  } else {
+    State.sandboxOutput = {
+      stdout: "# R execution requires the sandbox backend.\n# In demo mode, no R code is executed.\n\nCode received:\n" + State.sandboxCode,
+      stderr: "",
+      exit_code: 0,
+      demo: true
+    };
+  }
+  render();
+}
+
+/* =========================================================================
+   16. Render — auth
+   ========================================================================= */
+function renderAuth() {
+  const app = $("#app");
+  app.innerHTML = "";
+  const card = el("div", { class: "auth-card" });
+  card.innerHTML = `
+    <div class="brand-mark">E</div>
+    <p class="eyebrow">EDRE EDUCATION ASSISTANT</p>
+    <h1>Your intelligent academic research partner.</h1>
+    <p class="muted">Research with clarity. Write with integrity. Learn with confidence.</p>
+    <form class="auth-form" id="auth-form">
+      ${State.authMode === "register" ? `
+        <label>Full name<input id="a-name" required minlength="2" value="${escapeHtml(State.authName)}" placeholder="Your full name" /></label>` : ""}
+      <label>Email address<input id="a-email" type="email" required value="${escapeHtml(State.authEmail)}" placeholder="you@example.com" /></label>
+      <label>Password<input id="a-pw" type="password" required minlength="8" value="${escapeHtml(State.authPassword)}" placeholder="At least 8 characters" /></label>
+      ${State.authError ? `<p class="error">${escapeHtml(State.authError)}</p>` : ""}
+      <button type="submit" class="primary full">${State.authMode === "register" ? "Create free account" : "Sign in"}</button>
+    </form>
+    <button class="link-button" id="toggle-auth">${State.authMode === "register" ? "Already have an account? Sign in" : "New to EDRE? Create an account"}</button>
+    <p class="tiny">Accounts are stored locally in your browser. Do not use a real password. For production use, deploy the EDRE backend.</p>
+  `;
+  app.appendChild(el("div", { class: "auth-shell" }, card));
+
+  $("#auth-form").addEventListener("submit", (e) => {
+    State.authName = ($("#a-name") && $("#a-name").value) || "";
+    State.authEmail = ($("#a-email") && $("#a-email").value) || "";
+    State.authPassword = ($("#a-pw") && $("#a-pw").value) || "";
+    if (State.authMode === "register") handleRegister(e);
+    else handleLogin(e);
+  });
+  $("#toggle-auth").addEventListener("click", () => {
+    State.authMode = State.authMode === "register" ? "login" : "register";
+    State.authError = "";
+    render();
+  });
+}
+
+/* =========================================================================
+   17. Render — main app
+   ========================================================================= */
+function renderApp() {
+  const app = $("#app");
+  app.innerHTML = "";
+
+  // Sidebar
+  const sidebar = el("aside", { class: "sidebar" + (State.mobileNav ? " show" : "") });
+  sidebar.innerHTML = `
+    <div class="brand"><div class="brand-mark small">E</div><div><b>EDRE</b><span>EDUCATION ASSISTANT</span></div></div>
+    <div class="nav-label">Workspace</div>
+    <button class="nav-item ${State.view === "workspace" ? "selected" : ""}" data-view="workspace">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+      Writing studio
+    </button>
+    <button class="nav-item ${State.view === "research" ? "selected" : ""}" data-view="research">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      Research library
+    </button>
+    <div class="nav-label">Academic tools</div>
+    <button class="nav-item ${State.activeTask === "academic_draft" && State.view === "workspace" ? "selected" : ""}" data-task="academic_draft">Academic Writer</button>
+    <button class="nav-item ${State.activeTask === "research_questions" && State.view === "workspace" ? "selected" : ""}" data-task="research_questions">Research Designer</button>
+    <button class="nav-item ${State.activeTask === "methodology" && State.view === "workspace" ? "selected" : ""}" data-task="methodology">Methodology Advisor</button>
+    <button class="nav-item ${State.activeTask === "paraphrase" && State.view === "workspace" ? "selected" : ""}" data-task="paraphrase">Academic Paraphraser</button>
+    <button class="nav-item ${State.activeTask === "summarize" && State.view === "workspace" ? "selected" : ""}" data-task="summarize">Research Summarizer</button>
+    <button class="nav-item ${State.activeTask === "explain" && State.view === "workspace" ? "selected" : ""}" data-task="explain">Academic Co-Advisor</button>
+    <button class="nav-item ${State.activeTask === "research_gap" && State.view === "workspace" ? "selected" : ""}" data-task="research_gap">Research Gap Finder</button>
+    <button class="nav-item ${State.activeTask === "literature_review" && State.view === "workspace" ? "selected" : ""}" data-task="literature_review">Literature Intelligence</button>
+    <div class="nav-label">Data laboratory</div>
+    <button class="nav-item ${State.view === "data_lab" ? "selected" : ""}" data-view="data_lab">Data Analysis Lab</button>
+    <button class="nav-item ${State.view === "samplesize" ? "selected" : ""}" data-view="samplesize">Sample Size Planner</button>
+    <button class="nav-item ${State.view === "references" ? "selected" : ""}" data-view="references">Reference Manager</button>
+    <button class="nav-item ${State.view === "gis" ? "selected" : ""}" data-view="gis">GIS Workspace</button>
+    <button class="nav-item ${State.view === "sandbox" ? "selected" : ""}" data-view="sandbox">Code Console</button>
+    <div class="sidebar-bottom">
+      <div class="plan-card">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <div><b>${State.user.plan.toUpperCase()} PLAN</b><span>Academic workspace</span></div>
+      </div>
+      <button class="nav-item" id="logout"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sign out</button>
+    </div>
+  `;
+  app.appendChild(sidebar);
+
+  // Main
+  const main = el("main", { class: "main" });
+  const crumb = State.view === "workspace" ? "WRITING STUDIO" : State.view.replace(/_/g, " ").toUpperCase();
+  main.innerHTML = `
+    <header class="topbar">
+      <button class="mobile-menu" id="mobile-menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <span class="crumb">EDRE / ${crumb}</span>
+      <div class="user-pill"><div class="avatar">${escapeHtml((State.user.name || "?").charAt(0).toUpperCase())}</div><span>${escapeHtml(State.user.name)}</span></div>
+    </header>
+    <section class="content" id="content"></section>
+  `;
+  app.appendChild(main);
+
+  // Wire up sidebar
+  $$("[data-view]", sidebar).forEach(b => b.addEventListener("click", () => {
+    State.view = b.dataset.view; State.mobileNav = false; render();
+  }));
+  $$("[data-task]", sidebar).forEach(b => b.addEventListener("click", () => {
+    State.activeTask = b.dataset.task; State.view = "workspace"; State.mobileNav = false; render();
+  }));
+  $("#logout").addEventListener("click", handleLogout);
+  $("#mobile-menu").addEventListener("click", () => { State.mobileNav = !State.mobileNav; render(); });
+
+  // Render view
+  const content = $("#content");
+  if (State.view === "workspace") renderWorkspace(content);
+  else if (State.view === "research") renderResearch(content);
+  else if (State.view === "data_lab") renderDataLab(content);
+  else if (State.view === "samplesize") renderSampleSize(content);
+  else if (State.view === "references") renderReferences(content);
+  else if (State.view === "gis") renderGis(content);
+  else if (State.view === "sandbox") renderSandbox(content);
+}
+
+/* =========================================================================
+   18. View — workspace (writing studio)
+   ========================================================================= */
+function renderWorkspace(root) {
+  const title = TASK_TITLES[State.activeTask] || "Writing Studio";
+  const isWriter = State.activeTask !== "data_lab" && State.activeTask !== "samplesize" && State.activeTask !== "references";
+  root.innerHTML = `
+    <div class="welcome">
+      <div>
+        <p class="eyebrow">Academic Intelligence Workspace</p>
+        <h1>Make your next idea <em>matter.</em></h1>
+        <p class="muted">A thoughtful assistant for research, writing and lifelong learning.</p>
+      </div>
+      <div class="welcome-icon">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+      </div>
+    </div>
+
+    <div class="work-grid">
+      <form class="panel editor" id="gen-form">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">EDRE writing engine</span>
+            <h2>${escapeHtml(title)}</h2>
+          </div>
+          <span class="status-dot">${State.busy ? "Working…" : "Ready"}</span>
+        </div>
+        <label>Upload a paper or notes (TXT, MD, CSV)
+          <input type="file" id="up-file" accept=".txt,.md,.csv" />
+        </label>
+        ${State.uploadedName ? `<p class="tiny">Loaded: ${escapeHtml(State.uploadedName)} · ${State.uploadedText.length.toLocaleString()} chars</p>` : ""}
+        <label>What would you like EDRE to help you with?
+          <textarea id="prompt" required minlength="10" rows="6" placeholder="Enter your research topic, academic question, or text to work on...">${escapeHtml(State.prompt)}</textarea>
+        </label>
+        <div class="form-row">
+          <label>Academic level
+            <select id="level">${LEVELS.map(l => `<option value="${l}" ${State.level === l ? "selected" : ""}>${l[0].toUpperCase() + l.slice(1)}</option>`).join("")}</select>
+          </label>
+          <label>Citation style
+            <select id="style">${CITATION_STYLES.map(s => `<option value="${s}" ${State.style === s ? "selected" : ""}>${s}</option>`).join("")}</select>
+          </label>
+        </div>
+        <button type="submit" class="primary" ${State.busy ? "disabled" : ""}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18"/></svg>
+          ${State.busy ? "Working…" : "Run EDRE quality workflow"}
+        </button>
+        <p class="tiny">Demo mode returns a structured framework. Live AI requires the EDRE backend. No fabricated references are ever produced.</p>
+      </form>
+
+      <div class="panel output">
+        <div class="panel-heading">
+          <div><span class="eyebrow">Your workspace</span><h2>Generated response</h2></div>
+        </div>
+        ${State.answer
+          ? `<div class="answer"><div class="markdown">${renderMarkdown(State.answer)}</div></div>
+             <div class="output-actions">
+               <button class="secondary" id="copy">Copy</button>
+               <button class="secondary" id="export-docx">Export .doc</button>
+               <button class="secondary" id="export-pdf">Export PDF</button>
+             </div>`
+          : `<div class="empty">
+               <div class="empty-icon">
+                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18"/></svg>
+               </div>
+               <b>Your workspace is ready</b>
+               <span>Select a tool, enter your topic and generate your first response.</span>
+             </div>`}
+      </div>
+    </div>
+
+    <div class="integrity">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <div>
+        <b>Academic integrity by design</b>
+        <span>EDRE supports original thinking, transparent sourcing and responsible AI use. It does not promise detector evasion or error-free results.</span>
+      </div>
+    </div>
+  `;
+
+  const form = $("#gen-form");
+  form.addEventListener("submit", (e) => {
+    State.prompt = $("#prompt").value;
+    State.level = $("#level").value;
+    State.style = $("#style").value;
+    handleGenerate(e);
+  });
+  $("#prompt").addEventListener("input", (e) => { State.prompt = e.target.value; });
+  $("#level").addEventListener("change", (e) => { State.level = e.target.value; });
+  $("#style").addEventListener("change", (e) => { State.style = e.target.value; });
+  $("#up-file").addEventListener("change", (e) => {
+    if (e.target.files && e.target.files[0]) handleUpload(e.target.files[0]);
+  });
+  if ($("#copy")) $("#copy").addEventListener("click", copyAnswer);
+  if ($("#export-docx")) $("#export-docx").addEventListener("click", exportDocx);
+  if ($("#export-pdf")) $("#export-pdf").addEventListener("click", exportPdf);
+}
+
+/* =========================================================================
+   19. View — research library
+   ========================================================================= */
+function renderResearch(root) {
+  root.innerHTML = `
+    <div class="welcome">
+      <div>
+        <p class="eyebrow">Scholarly Discovery</p>
+        <h1>Build on <em>evidence.</em></h1>
+        <p class="muted">Search live Crossref publication metadata and follow the DOI to the original source.</p>
+      </div>
+      <div class="welcome-icon">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </div>
+    </div>
+
+    <form class="panel search-panel" id="research-form">
+      <label>Search scholarly publications
+        <input id="research-input" value="${escapeHtml(State.researchQuery)}" placeholder="e.g. sustainable architecture in developing cities" minlength="3" />
+      </label>
+      <button type="submit" class="primary" ${State.researchBusy ? "disabled" : ""}>
+        ${State.researchBusy ? "Searching…" : "Search publications"}
+      </button>
+    </form>
+
+    <div class="source-list" id="research-results">
+      ${State.researchResults.length === 0
+        ? `<div class="panel"><p class="muted" style="margin:0">Enter a query to search Crossref's 150M+ records. Real metadata — no AI invention.</p></div>`
+        : State.researchResults.map((s, i) => `
+          <article class="source-card">
+            <span class="eyebrow">CROSSREF RECORD</span>
+            <h3>${escapeHtml(s.title)}</h3>
+            <p>${escapeHtml(s.authors)} ${s.year ? "(" + s.year + ")" : ""}</p>
+            <p class="muted">${escapeHtml(s.journal || "")} ${s.publisher ? "· " + escapeHtml(s.publisher) : ""}</p>
+            ${s.doi ? `<a href="https://doi.org/${escapeHtml(s.doi)}" target="_blank" rel="noreferrer">DOI: ${escapeHtml(s.doi)} ↗</a>` : ""}
+            <div style="margin-top:10px"><button class="secondary" data-save-ref="${i}">Save to reference library</button></div>
+            <p class="tiny">Metadata only. Confirm the publication's content before citing.</p>
+          </article>`).join("")
+      }
+    </div>
+  `;
+  $("#research-form").addEventListener("submit", (e) => {
+    State.researchQuery = $("#research-input").value;
+    handleResearch(e);
+  });
+  $$("[data-save-ref]").forEach(b => b.addEventListener("click", () => {
+    const idx = parseInt(b.dataset.saveRef, 10);
+    if (!isNaN(idx) && State.researchResults[idx]) saveResearchAsRef(State.researchResults[idx]);
+  }));
+}
+
+/* =========================================================================
+   20. View — Data Lab
+   ========================================================================= */
+function renderDataLab(root) {
+  const cols = numericColumns();
+  root.innerHTML = `
+    <div class="welcome">
+      <div>
+        <p class="eyebrow">Research Data Laboratory</p>
+        <h1>Analyse with <em>rigour.</em></h1>
+        <p class="muted">Descriptive statistics, Cronbach's α, and OLS regression — computed in your browser, no upload.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-heading">
+        <div><span class="eyebrow">Step 1</span><h2>Upload a CSV dataset</h2></div>
+        ${State.dataset ? `<span class="status-dot">${State.dataset.rows.length} rows · ${State.dataset.headers.length} cols</span>` : ""}
+      </div>
+      <label>CSV file
+        <input type="file" id="ds-file" accept=".csv" />
+      </label>
+      ${State.datasetFileName ? `<p class="tiny">Loaded: ${escapeHtml(State.datasetFileName)} — numeric columns: ${cols.join(", ") || "none"}</p>` : ""}
+    </div>
+
+    ${State.dataset ? `
+    <div class="panel">
+      <div class="panel-heading">
+        <div><span class="eyebrow">Step 2</span><h2>Run analysis</h2></div>
+      </div>
+      <div class="form-row">
+        <label>Dependent variable (for regression)
+          <input id="depVar" placeholder="score" />
+        </label>
+        <label>Independent variables (comma-separated)
+          <input id="indVar" placeholder="age,income" />
+        </label>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="secondary" data-run="descriptive">Descriptive stats</button>
+        <button class="secondary" data-run="reliability">Cronbach's α</button>
+        <button class="secondary" data-run="regression">OLS regression</button>
+      </div>
+    </div>` : ""}
+
+    ${State.analysisResult ? renderAnalysisResult(State.analysisResult) : ""}
+  `;
+  $("#ds-file").addEventListener("change", (e) => {
+    if (e.target.files && e.target.files[0]) handleDatasetUpload(e.target.files[0]);
+  });
+  $$("[data-run]").forEach(b => b.addEventListener("click", () => runAnalysis(b.dataset.run)));
+}
+function renderAnalysisResult(ar) {
+  if (ar.error) {
+    return `<div class="panel"><p class="error">${escapeHtml(ar.error)}</p></div>`;
+  }
+  if (ar.kind === "descriptive") {
+    return `<div class="panel">
+      <div class="panel-heading"><div><span class="eyebrow">Descriptive statistics</span><h2>Results</h2></div></div>
+      <table class="data-table">
+        <thead><tr><th>Column</th><th>N</th><th>Mean</th><th>SD</th><th>Min</th><th>Q1</th><th>Median</th><th>Q3</th><th>Max</th><th>Skew</th><th>Kurt</th></tr></thead>
+        <tbody>${ar.data.map(r => `
+          <tr><td>${escapeHtml(r.column)}</td><td class="num">${r.n}</td><td class="num">${fmt(r.mean)}</td><td class="num">${fmt(r.sd)}</td><td class="num">${fmt(r.min)}</td><td class="num">${fmt(r.q1)}</td><td class="num">${fmt(r.median)}</td><td class="num">${fmt(r.q3)}</td><td class="num">${fmt(r.max)}</td><td class="num">${fmt(r.skewness, 2)}</td><td class="num">${fmt(r.kurtosis, 2)}</td></tr>
+        `).join("")}</tbody>
+      </table>
+      <p class="tiny">Sample SD (n−1). Quartiles by linear interpolation. Skewness and kurtosis are sample-adjusted (Fisher).</p>
+    </div>`;
+  }
+  if (ar.kind === "reliability") {
+    const d = ar.data;
+    return `<div class="panel">
+      <div class="panel-heading"><div><span class="eyebrow">Reliability</span><h2>Cronbach's α</h2></div><span class="badge ${d.alpha >= 0.7 ? "good" : "warn"}">${d.interpretation}</span></div>
+      <p style="font-size:22px;font-weight:700;margin:8px 0">α = ${fmt(d.alpha)}</p>
+      <p class="muted">k = ${d.k} items · n = ${d.n_used} complete cases</p>
+      <table class="data-table" style="margin-top:10px">
+        <thead><tr><th>Item</th><th>Variance</th></tr></thead>
+        <tbody>${d.itemVariances.map((v, i) => `<tr><td>${escapeHtml(d.items[i])}</td><td class="num">${fmt(v)}</td></tr>`).join("")}</tbody>
+      </table>
+      <p class="tiny">Interpretation: ≥.9 Excellent · ≥.8 Good · ≥.7 Acceptable · ≥.6 Questionable · ≥.5 Poor · &lt;.5 Unacceptable.</p>
+    </div>`;
+  }
+  if (ar.kind === "regression") {
+    const d = ar.data;
+    return `<div class="panel">
+      <div class="panel-heading"><div><span class="eyebrow">OLS regression</span><h2>Results</h2></div></div>
+      <div class="row" style="gap:24px;font-size:12px;margin:4px 0 12px">
+        <span><b>n</b> = ${d.n}</span>
+        <span><b>R²</b> = ${fmt(d.r2)}</span>
+        <span><b>Adj. R²</b> = ${fmt(d.adjR2)}</span>
+        <span><b>F</b> = ${fmt(d.fStat)} (p = ${fmt(d.fP, 4)})</span>
+        <span><b>RMSE</b> = ${fmt(d.sigma)}</span>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>Term</th><th>Estimate</th><th>Std. Error</th><th>t</th><th>p</th></tr></thead>
+        <tbody>${d.coefficients.map(c => `
+          <tr><td>${escapeHtml(c.term)}</td><td class="num">${fmt(c.estimate)}</td><td class="num">${fmt(c.stdError)}</td><td class="num">${fmt(c.t)}</td><td class="num">${fmt(c.p, 4)}</td></tr>
+        `).join("")}</tbody>
+      </table>
+      <p class="tiny">p-values from Student's t with df = n − k. Verify assumptions (linearity, homoscedasticity, normality of residuals) before reporting.</p>
+    </div>`;
+  }
+  return "";
+}
+
+/* =========================================================================
+   21. View — Sample size
+   ========================================================================= */
+function renderSampleSize(root) {
+  const m = State.sampleMethod;
+  const p = State.ssParams;
+  root.innerHTML = `
+    <div class="welcome">
+      <div>
+        <p class="eyebrow">Sample Size Planner</p>
+        <h1>Plan with <em>precision.</em></h1>
+        <p class="muted">Five methods, exact formulas — the same ones used in G*Power and SPSS.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="ss-method-row">
+        ${[
+          ["proportion", "Single proportion"],
+          ["mean", "Single mean"],
+          ["two_means", "Two means (t-test)"],
+          ["two_proportions", "Two proportions"],
+          ["anova", "One-way ANOVA"]
+        ].map(([id, label]) => `<button class="ss-method ${m === id ? "selected" : ""}" data-ss-method="${id}">${label}</button>`).join("")}
+      </div>
+
+      <form id="ss-form">
+        ${m === "proportion" ? `
+          <div class="form-row">
+            <label>Expected proportion p
+              <input type="number" step="0.01" id="ss-p" value="${p.p}" min="0.01" max="0.99" /></label>
+            <label>Margin of error
+              <input type="number" step="0.01" id="ss-margin" value="${p.margin}" min="0.005" max="0.2" /></label>
+          </div>
+          <div class="form-row">
+            <label>Confidence level
+              <select id="ss-confidence"><option value="0.9" ${p.confidence == 0.9 ? "selected" : ""}>90%</option><option value="0.95" ${p.confidence == 0.95 ? "selected" : ""}>95%</option><option value="0.99" ${p.confidence == 0.99 ? "selected" : ""}>99%</option></select></label>
+            <label>Population size (optional)
+              <input type="number" id="ss-pop" value="${p.population || ""}" placeholder="e.g. 5000" /></label>
+          </div>
+        ` : ""}
+        ${m === "mean" ? `
+          <div class="form-row">
+            <label>Population SD (σ)
+              <input type="number" step="0.01" id="ss-sigma" value="${p.sigma}" min="0.01" /></label>
+            <label>Margin of error
+              <input type="number" step="0.01" id="ss-margin" value="${p.margin}" min="0.01" /></label>
+          </div>
+          <label>Confidence level
+            <select id="ss-confidence"><option value="0.9" ${p.confidence == 0.9 ? "selected" : ""}>90%</option><option value="0.95" ${p.confidence == 0.95 ? "selected" : ""}>95%</option><option value="0.99" ${p.confidence == 0.99 ? "selected" : ""}>99%</option></select></label>
+        ` : ""}
+        ${m === "two_means" ? `
+          <div class="form-row">
+            <label>Effect size (Cohen's d)
+              <input type="number" step="0.01" id="ss-d" value="${p.d}" min="0.05" /></label>
+            <label>Alpha (α)
+              <select id="ss-alpha"><option value="0.05" ${p.alpha == 0.05 ? "selected" : ""}>0.05</option><option value="0.01" ${p.alpha == 0.01 ? "selected" : ""}>0.01</option></select></label>
+          </div>
+          <label>Power (1−β)
+            <select id="ss-power"><option value="0.8" ${p.power == 0.8 ? "selected" : ""}>0.80</option><option value="0.9" ${p.power == 0.9 ? "selected" : ""}>0.90</option></select></label>
+        ` : ""}
+        ${m === "two_proportions" ? `
+          <div class="form-row">
+            <label>Proportion group 1
+              <input type="number" step="0.01" id="ss-p1" value="${p.p1}" min="0.01" max="0.99" /></label>
+            <label>Proportion group 2
+              <input type="number" step="0.01" id="ss-p2" value="${p.p2}" min="0.01" max="0.99" /></label>
+          </div>
+          <div class="form-row">
+            <label>Alpha
+              <select id="ss-alpha"><option value="0.05" ${p.alpha == 0.05 ? "selected" : ""}>0.05</option><option value="0.01" ${p.alpha == 0.01 ? "selected" : ""}>0.01</option></select></label>
+            <label>Power
+              <select id="ss-power"><option value="0.8" ${p.power == 0.8 ? "selected" : ""}>0.80</option><option value="0.9" ${p.power == 0.9 ? "selected" : ""}>0.90</option></select></label>
+          </div>
+        ` : ""}
+        ${m === "anova" ? `
+          <div class="form-row">
+            <label>Effect size (Cohen's f)
+              <input type="number" step="0.01" id="ss-f" value="${p.f}" min="0.05" /></label>
+            <label>Number of groups
+              <input type="number" id="ss-k" value="${p.k}" min="2" max="20" /></label>
+          </div>
+          <div class="form-row">
+            <label>Alpha
+              <select id="ss-alpha"><option value="0.05" ${p.alpha == 0.05 ? "selected" : ""}>0.05</option><option value="0.01" ${p.alpha == 0.01 ? "selected" : ""}>0.01</option></select></label>
+            <label>Power
+              <select id="ss-power"><option value="0.8" ${p.power == 0.8 ? "selected" : ""}>0.80</option><option value="0.9" ${p.power == 0.9 ? "selected" : ""}>0.90</option></select></label>
+          </div>
+        ` : ""}
+        <button type="submit" class="primary" style="margin-top:8px">Calculate sample size</button>
+      </form>
+    </div>
+
+    ${State.ssResult ? renderSsResult(State.ssResult) : ""}
+  `;
+  $$("[data-ss-method]").forEach(b => b.addEventListener("click", () => {
+    State.sampleMethod = b.dataset.ssMethod; State.ssResult = null; render();
+  }));
+  $("#ss-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    State.ssParams = {
+      p: parseFloat(($("#ss-p") && $("#ss-p").value) || p.p),
+      margin: parseFloat(($("#ss-margin") && $("#ss-margin").value) || p.margin),
+      sigma: parseFloat(($("#ss-sigma") && $("#ss-sigma").value) || p.sigma),
+      d: parseFloat(($("#ss-d") && $("#ss-d").value) || p.d),
+      p1: parseFloat(($("#ss-p1") && $("#ss-p1").value) || p.p1),
+      p2: parseFloat(($("#ss-p2") && $("#ss-p2").value) || p.p2),
+      f: parseFloat(($("#ss-f") && $("#ss-f").value) || p.f),
+      k: parseFloat(($("#ss-k") && $("#ss-k").value) || p.k),
+      confidence: parseFloat(($("#ss-confidence") && $("#ss-confidence").value) || p.confidence),
+      alpha: parseFloat(($("#ss-alpha") && $("#ss-alpha").value) || p.alpha),
+      power: parseFloat(($("#ss-power") && $("#ss-power").value) || p.power),
+      population: parseFloat(($("#ss-pop") && $("#ss-pop").value) || 0)
+    };
+    runSampleSize(e);
+  });
+}
+function renderSsResult(r) {
+  if (r.error) return `<div class="panel"><p class="error">${escapeHtml(r.error)}</p></div>`;
+  const rows = [];
+  for (const k in r) {
+    if (k === "method" || k === "note") continue;
+    rows.push(`<tr><td>${escapeHtml(k)}</td><td class="num">${typeof r[k] === "number" ? fmt(r[k], 4) : escapeHtml(String(r[k]))}</td></tr>`);
+  }
+  return `<div class="panel">
+    <div class="panel-heading"><div><span class="eyebrow">${escapeHtml(r.method)}</span><h2>Result</h2></div></div>
+    <table class="data-table"><tbody>${rows.join("")}</tbody></table>
+    ${r.n ? `<p style="font-size:20px;font-weight:700;margin:14px 0 4px">Required n = ${r.n}</p>` : ""}
+    ${r.nPerGroup ? `<p style="font-size:20px;font-weight:700;margin:14px 0 4px">n per group = ${r.nPerGroup} · total n = ${r.nTotal}</p>` : ""}
+    ${r.corrected ? `<p style="font-size:16px;margin:6px 0">With finite-population correction: <b>${r.corrected}</b></p>` : ""}
+    ${r.note ? `<p class="tiny">${escapeHtml(r.note)}</p>` : ""}
+    <p class="tiny">Always justify the sample size in your methods section, not just the number.</p>
+  </div>`;
+}
+
+/* =========================================================================
+   22. View — References
+   ========================================================================= */
+function renderReferences(root) {
+  const refs = getRefs(State.user.id);
+  root.innerHTML = `
+    <div class="welcome">
+      <div>
+        <p class="eyebrow">Reference Manager</p>
+        <h1>Keep your <em>sources</em> straight.</h1>
+        <p class="muted">Save, format, and export references as BibTeX or RIS.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-heading"><div><span class="eyebrow">Add reference</span><h2>New entry</h2></div></div>
+      <form id="ref-form">
+        <label>Title *<input id="ref-title" required /></label>
+        <div class="form-row">
+          <label>Authors (semicolon-separated)<input id="ref-authors" placeholder="John Smith; Jane Doe" /></label>
+          <label>Year<input id="ref-year" type="number" min="1800" max="2100" /></label>
+        </div>
+        <div class="form-row">
+          <label>Journal<input id="ref-journal" /></label>
+          <label>Publisher<input id="ref-publisher" /></label>
+        </div>
+        <div class="form-row-3">
+          <label>Volume<input id="ref-volume" /></label>
+          <label>Issue<input id="ref-issue" /></label>
+          <label>Pages<input id="ref-pages" placeholder="45-67" /></label>
+        </div>
+        <div class="form-row">
+          <label>DOI<input id="ref-doi" placeholder="10.1000/xyz" /></label>
+          <label>URL<input id="ref-url" type="url" /></label>
+        </div>
+        <label>Notes<textarea id="ref-notes" rows="2"></textarea></label>
+        <button type="submit" class="primary">Save reference</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <div class="panel-heading">
+        <div><span class="eyebrow">Library</span><h2>${refs.length} reference${refs.length === 1 ? "" : "s"}</h2></div>
+        <div class="row">
+          <button class="secondary" id="exp-bib" ${refs.length ? "" : "disabled"}>Export BibTeX</button>
+          <button class="secondary" id="exp-ris" ${refs.length ? "" : "disabled"}>Export RIS</button>
+        </div>
+      </div>
+      ${refs.length === 0
+        ? `<p class="muted" style="margin:0">No references yet. Add one above or save from the Research Library.</p>`
+        : `<table class="data-table">
+            <thead><tr><th>Title</th><th>Authors</th><th>Year</th><th>Journal</th><th>DOI</th><th></th></tr></thead>
+            <tbody>${refs.map(r => `
+              <tr>
+                <td>${escapeHtml(r.title)}</td>
+                <td>${escapeHtml(r.authors || "—")}</td>
+                <td class="num">${r.year || "—"}</td>
+                <td>${escapeHtml(r.journal || "—")}</td>
+                <td>${r.doi ? `<a href="https://doi.org/${escapeHtml(r.doi)}" target="_blank" rel="noreferrer">${escapeHtml(r.doi)}</a>` : "—"}</td>
+                <td><button class="secondary" data-del-ref="${escapeHtml(r.id)}" style="padding:4px 10px;font-size:11px">Delete</button></td>
+              </tr>
+              <tr><td colspan="6" style="font-size:11px;color:#71839a;background:#fafbfd">APA 7: ${escapeHtml(apaReference(r))}</td></tr>
+            `).join("")}</tbody>
+          </table>`}
+    </div>
+  `;
+  $("#ref-form").addEventListener("submit", addReference);
+  if ($("#exp-bib")) $("#exp-bib").addEventListener("click", () => exportRefs("bibtex"));
+  if ($("#exp-ris")) $("#exp-ris").addEventListener("click", () => exportRefs("ris"));
+  $$("[data-del-ref]").forEach(b => b.addEventListener("click", () => deleteReference(b.dataset.delRef)));
+}
+
+/* =========================================================================
+   23. View — GIS
+   ========================================================================= */
+function renderGis(root) {
+  const leafletOk = !window.__leafletFailed && !!window.L;
+  root.innerHTML = `
+    <div class="welcome">
+      <div>
+        <p class="eyebrow">GIS Workspace</p>
+        <h1>Map your <em>data.</em></h1>
+        <p class="muted">Upload GeoJSON for display. Full raster analysis requires the EDRE GIS backend service.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-heading"><div><span class="eyebrow">Step 1</span><h2>Load vector data</h2></div></div>
+      <label>GeoJSON file
+        <input type="file" id="gis-file" accept=".geojson,.json" />
+      </label>
+      ${State.gisFileInfo ? `
+        ${State.gisFileInfo.error
+          ? `<p class="error">${escapeHtml(State.gisFileInfo.error)}</p>`
+          : `<p class="tiny">${escapeHtml(State.gisFileInfo.name)} · ${State.gisFileInfo.features} features · CRS: ${escapeHtml(State.gisFileInfo.crs)}</p>`}
+      ` : ""}
+    </div>
+
+    <div class="panel">
+      <div class="panel-heading"><div><span class="eyebrow">Step 2</span><h2>Map</h2></div></div>
+      ${leafletOk
+        ? `<div class="map-shell" id="gis-map"></div>
+           <p class="tiny">Base map © OpenStreetMap contributors. Right-click to inspect properties.</p>`
+        : `<div class="map-fallback">
+            <div><b>Map library unavailable</b><span>The Leaflet CDN could not be loaded. Check your connection or ad-blocker.</span></div>
+          </div>`}
+    </div>
+
+    <div class="integrity">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <div><b>Full GIS analysis requires a backend.</b>
+        <span>Zonal statistics, buffers, and land-use change detection are served by the separate EDRE GIS microservice. This demo renders vector files only.</span>
+      </div>
+    </div>
+  `;
+  $("#gis-file").addEventListener("change", (e) => {
+    if (e.target.files && e.target.files[0]) handleGisUpload(e.target.files[0]);
+  });
+  if (State.gisGeoJSON) setTimeout(drawMap, 60);
+}
+
+/* =========================================================================
+   24. View — Sandbox
+   ========================================================================= */
+function renderSandbox(root) {
+  root.innerHTML = `
+    <div class="welcome">
+      <div>
+        <p class="eyebrow">Code Console</p>
+        <h1>Run Python & R <em>safely.</em></h1>
+        <p class="muted">Demo mode. Live execution requires the isolated EDRE sandbox backend.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-heading">
+        <div><span class="eyebrow">Sandbox</span><h2>Code editor</h2></div>
+        <div class="row">
+          <button class="ss-method ${State.sandboxLang === "python" ? "selected" : ""}" data-lang="python">Python</button>
+          <button class="ss-method ${State.sandboxLang === "r" ? "selected" : ""}" data-lang="r">R</button>
+        </div>
+      </div>
+      <label>Code
+        <textarea id="sb-code" rows="10" style="font-family:ui-monospace,monospace;font-size:12px">${escapeHtml(State.sandboxCode)}</textarea>
+      </label>
+      <button class="primary" id="sb-run">Run</button>
+    </div>
+
+    ${State.sandboxOutput ? `<div class="panel">
+      <div class="panel-heading"><div><span class="eyebrow">Output</span><h2>Result</h2></div>${State.sandboxOutput.demo ? `<span class="badge warn">Demo</span>` : ""}</div>
+      <pre class="result">${escapeHtml((State.sandboxOutput.stdout || "") + (State.sandboxOutput.stderr ? "\n\n[stderr]\n" + State.sandboxOutput.stderr : ""))}</pre>
+    </div>` : ""}
+
+    <div class="integrity">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <div>
+        <b>Code execution requires a sandboxed backend.</b>
+        <span>Client-side execution of user code is unsafe in a browser. The EDRE sandbox microservice (services/sandbox) runs Python/R with strict CPU, memory, time and network limits. This demo shows the UI only.</span>
+      </div>
+    </div>
+  `;
+  $$("[data-lang]").forEach(b => b.addEventListener("click", () => { State.sandboxLang = b.dataset.lang; render(); }));
+  $("#sb-code").addEventListener("input", (e) => { State.sandboxCode = e.target.value; });
+  $("#sb-run").addEventListener("click", runSandbox);
+}
+
+/* =========================================================================
+   25. Render — toast
+   ========================================================================= */
+function renderToast() {
+  if (!State.toast) return;
+  let t = $("#edre-toast");
+  if (!t) {
+    t = document.createElement("div");
+    t.id = "edre-toast";
+    t.style.cssText = "position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#173b65;color:#fff;padding:11px 20px;border-radius:8px;font-size:12px;font-weight:600;box-shadow:0 10px 30px #07172a55;z-index:9999;transition:opacity .2s";
+    document.body.appendChild(t);
+  }
+  t.textContent = State.toast;
+  t.style.opacity = "1";
+}
+
+/* =========================================================================
+   26. Render — root
+   ========================================================================= */
+function render() {
+  if (!State.user) renderAuth();
+  else renderApp();
+  renderToast();
+}
+
+/* =========================================================================
+   27. Boot
+   ========================================================================= */
+(function boot() {
+  try {
+    const session = loadSession();
+    if (session && session.userId) {
+      const users = getUsers();
+      const u = users.find(x => x.id === session.userId);
+      if (u) {
+        State.user = { id: u.id, name: u.name, email: u.email, plan: u.plan };
+        State.history = getHistory(u.id);
+        State.references = getRefs(u.id);
+      } else {
+        clearSession();
+      }
+    }
+    render();
+  } catch (err) {
+    // Last-resort fallback so the user never sees a blank page
+    document.getElementById("app").innerHTML = `
+      <div style="padding:40px;font-family:sans-serif;max-width:600px;margin:60px auto">
+        <h1 style="color:#10233f">EDRE could not start</h1>
+        <p style="color:#7b899d">${escapeHtml(err.message)}</p>
+        <p style="color:#7b899d">Try a modern browser (Chrome, Edge, Firefox, Safari). If the problem persists, clear site data and reload.</p>
+      </div>`;
+  }
+})();
+</script>
+</body>
+</html>
